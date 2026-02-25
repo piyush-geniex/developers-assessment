@@ -1,0 +1,30 @@
+// Users in the system
+Table user {
+  id uuid [pk]
+  email varchar [not null, unique]
+  is_active boolean [not null]
+  is_superuser boolean [not null]
+  full_name varchar
+  hashed_password varchar [not null]
+}
+
+// Items from the template app.
+Table item {
+  id uuid [pk]
+  title varchar [not null]
+  description varchar
+  owner_id uuid [not null, ref: > user.id]
+}
+
+// Unified record table for worklogs, segments, adjustments, remittances, and remittance items.
+Table worklog_record {
+  id int [pk]
+  user_id uuid [ref: > user.id]
+  type varchar [not null]
+  parent_id int
+  status varchar
+  amount float
+  occurred_on date
+  data json
+  created_at datetime [not null]
+}
