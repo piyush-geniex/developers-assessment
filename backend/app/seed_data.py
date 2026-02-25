@@ -3,11 +3,11 @@ import logging
 
 from sqlmodel import Session, select
 
+from app.api.routes.settlement import constants as c
+from app.api.routes.settlement.models import Record
 from app.core.db import engine
 from app.core.security import get_password_hash
 from app.models import User
-from app.api.routes.settlement.models import Record
-from app.api.routes.settlement import constants as c
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -24,9 +24,7 @@ def seed() -> None:
             return
 
         # grab superuser
-        su = session.exec(
-            select(User).where(User.email == "admin@example.com")
-        ).first()
+        su = session.exec(select(User).where(User.email == "admin@example.com")).first()
         if not su:
             logger.warning("Superuser not found, skipping seed")
             return
@@ -56,12 +54,14 @@ def seed() -> None:
 
         # segments for wl1
         for hrs, rt in [(10, 20.0), (5, 25.0), (8, 30.0)]:
-            session.add(Record(
-                type=c.RECORD_TYPE_SEGMENT,
-                parent_id=wl1.id,
-                user_id=su.id,
-                data=json.dumps({"hours": hrs, "rate": rt}),
-            ))
+            session.add(
+                Record(
+                    type=c.RECORD_TYPE_SEGMENT,
+                    parent_id=wl1.id,
+                    user_id=su.id,
+                    data=json.dumps({"hours": hrs, "rate": rt}),
+                )
+            )
         session.commit()
 
         wl2 = Record(
@@ -74,19 +74,23 @@ def seed() -> None:
         session.refresh(wl2)
 
         for hrs, rt in [(6, 15.0), (4, 20.0)]:
-            session.add(Record(
-                type=c.RECORD_TYPE_SEGMENT,
+            session.add(
+                Record(
+                    type=c.RECORD_TYPE_SEGMENT,
+                    parent_id=wl2.id,
+                    user_id=su.id,
+                    data=json.dumps({"hours": hrs, "rate": rt}),
+                )
+            )
+        # adjustment on wl2 — quality deduction
+        session.add(
+            Record(
+                type=c.RECORD_TYPE_ADJUSTMENT,
                 parent_id=wl2.id,
                 user_id=su.id,
-                data=json.dumps({"hours": hrs, "rate": rt}),
-            ))
-        # adjustment on wl2 — quality deduction
-        session.add(Record(
-            type=c.RECORD_TYPE_ADJUSTMENT,
-            parent_id=wl2.id,
-            user_id=su.id,
-            data=json.dumps({"amount": -30.0, "reason": "QA rework"}),
-        ))
+                data=json.dumps({"amount": -30.0, "reason": "QA rework"}),
+            )
+        )
         session.commit()
 
         # wl3 — already settled
@@ -99,23 +103,27 @@ def seed() -> None:
         session.commit()
         session.refresh(wl3)
 
-        session.add(Record(
-            type=c.RECORD_TYPE_SEGMENT,
-            parent_id=wl3.id,
-            user_id=su.id,
-            data=json.dumps({"hours": 12, "rate": 35.0}),
-        ))
+        session.add(
+            Record(
+                type=c.RECORD_TYPE_SEGMENT,
+                parent_id=wl3.id,
+                user_id=su.id,
+                data=json.dumps({"hours": 12, "rate": 35.0}),
+            )
+        )
         session.commit()
 
         # remittance covering wl3
         rmtnc1 = Record(
             type=c.RECORD_TYPE_REMITTANCE,
             user_id=su.id,
-            data=json.dumps({
-                "total_amount": 420.0,
-                "status": c.REMITTANCE_SUCCESS,
-                "worklog_amounts": {str(wl3.id): 420.0},
-            }),
+            data=json.dumps(
+                {
+                    "total_amount": 420.0,
+                    "status": c.REMITTANCE_SUCCESS,
+                    "worklog_amounts": {str(wl3.id): 420.0},
+                }
+            ),
         )
         session.add(rmtnc1)
         session.commit()
@@ -132,12 +140,14 @@ def seed() -> None:
         session.refresh(wl4)
 
         for hrs, rt in [(8, 22.0), (3, 28.0)]:
-            session.add(Record(
-                type=c.RECORD_TYPE_SEGMENT,
-                parent_id=wl4.id,
-                user_id=w2.id,
-                data=json.dumps({"hours": hrs, "rate": rt}),
-            ))
+            session.add(
+                Record(
+                    type=c.RECORD_TYPE_SEGMENT,
+                    parent_id=wl4.id,
+                    user_id=w2.id,
+                    data=json.dumps({"hours": hrs, "rate": rt}),
+                )
+            )
         session.commit()
 
         wl5 = Record(
@@ -149,29 +159,35 @@ def seed() -> None:
         session.commit()
         session.refresh(wl5)
 
-        session.add(Record(
-            type=c.RECORD_TYPE_SEGMENT,
-            parent_id=wl5.id,
-            user_id=w2.id,
-            data=json.dumps({"hours": 5, "rate": 18.0}),
-        ))
-        session.add(Record(
-            type=c.RECORD_TYPE_ADJUSTMENT,
-            parent_id=wl5.id,
-            user_id=w2.id,
-            data=json.dumps({"amount": -20.0, "reason": "Incomplete coverage"}),
-        ))
+        session.add(
+            Record(
+                type=c.RECORD_TYPE_SEGMENT,
+                parent_id=wl5.id,
+                user_id=w2.id,
+                data=json.dumps({"hours": 5, "rate": 18.0}),
+            )
+        )
+        session.add(
+            Record(
+                type=c.RECORD_TYPE_ADJUSTMENT,
+                parent_id=wl5.id,
+                user_id=w2.id,
+                data=json.dumps({"amount": -20.0, "reason": "Incomplete coverage"}),
+            )
+        )
         session.commit()
 
         # remittance covering wl5
         rmtnc2 = Record(
             type=c.RECORD_TYPE_REMITTANCE,
             user_id=w2.id,
-            data=json.dumps({
-                "total_amount": 70.0,
-                "status": c.REMITTANCE_SUCCESS,
-                "worklog_amounts": {str(wl5.id): 70.0},
-            }),
+            data=json.dumps(
+                {
+                    "total_amount": 70.0,
+                    "status": c.REMITTANCE_SUCCESS,
+                    "worklog_amounts": {str(wl5.id): 70.0},
+                }
+            ),
         )
         session.add(rmtnc2)
         session.commit()

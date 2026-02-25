@@ -91,9 +91,7 @@ def list_all_worklogs(
             detail="remittanceStatus must be REMITTED or UNREMITTED",
         )
 
-    wls = session.exec(
-        select(Record).where(Record.type == c.RECORD_TYPE_WORKLOG)
-    ).all()
+    wls = session.exec(select(Record).where(Record.type == c.RECORD_TYPE_WORKLOG)).all()
 
     rmtncs = session.exec(
         select(Record).where(Record.type == c.RECORD_TYPE_REMITTANCE)
@@ -105,7 +103,9 @@ def list_all_worklogs(
             d = json.loads(wl.data)
             amt = _calc_wl_amt(wl.id, session)
             settled = _calc_settled_amt(wl.id, rmtncs)
-            status = "REMITTED" if abs(amt - settled) < 0.01 and amt > 0 else "UNREMITTED"
+            status = (
+                "REMITTED" if abs(amt - settled) < 0.01 and amt > 0 else "UNREMITTED"
+            )
 
             if remittanceStatus and status != remittanceStatus.upper():
                 continue
@@ -134,9 +134,7 @@ def list_all_worklogs(
 )
 def generate_remittances_for_all_users(session: SessionDep):
     """Generate remittances for all users based on unsettled worklog amounts."""
-    wls = session.exec(
-        select(Record).where(Record.type == c.RECORD_TYPE_WORKLOG)
-    ).all()
+    wls = session.exec(select(Record).where(Record.type == c.RECORD_TYPE_WORKLOG)).all()
 
     rmtncs = session.exec(
         select(Record).where(Record.type == c.RECORD_TYPE_REMITTANCE)
@@ -174,11 +172,13 @@ def generate_remittances_for_all_users(session: SessionDep):
             rmtnc = Record(
                 type=c.RECORD_TYPE_REMITTANCE,
                 user_id=user_wls[0].user_id,
-                data=json.dumps({
-                    "total_amount": ttl,
-                    "status": c.REMITTANCE_SUCCESS,
-                    "worklog_amounts": wl_amts,
-                }),
+                data=json.dumps(
+                    {
+                        "total_amount": ttl,
+                        "status": c.REMITTANCE_SUCCESS,
+                        "worklog_amounts": wl_amts,
+                    }
+                ),
             )
             session.add(rmtnc)
             session.commit()
