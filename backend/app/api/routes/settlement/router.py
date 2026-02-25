@@ -176,7 +176,7 @@ def generate_remittances_for_all_users(session: SessionDep):
                 user_id=user_wls[0].user_id,
                 data=json.dumps({
                     "total_amount": ttl,
-                    "status": c.REMITTANCE_PENDING,
+                    "status": c.REMITTANCE_SUCCESS,
                     "worklog_amounts": wl_amts,
                 }),
             )
@@ -189,7 +189,7 @@ def generate_remittances_for_all_users(session: SessionDep):
                     id=rmtnc.id,
                     user_id=rmtnc.user_id,
                     total_amount=ttl,
-                    status=c.REMITTANCE_PENDING,
+                    status=c.REMITTANCE_SUCCESS,
                     worklog_ids=[int(k) for k in wl_amts.keys()],
                     created_at=rmtnc.created_at,
                 )
