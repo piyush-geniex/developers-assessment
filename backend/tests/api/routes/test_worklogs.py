@@ -1,5 +1,5 @@
 import uuid
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -34,10 +34,16 @@ def _reset_worklogs(session: Session, u_id: uuid.UUID) -> None:
 
 
 def _seed_worklogs(session: Session, u_id: uuid.UUID) -> None:
+    today = datetime.now(timezone.utc).date()
+    start_date = date(today.year, today.month, 1)
+    day_1 = start_date
+    day_2 = start_date + timedelta(days=1)
+    day_3 = start_date + timedelta(days=2)
+    day_5 = start_date + timedelta(days=4)
     wl1 = WorklogRecord(
         type=constants.TYPE_WORKLOG,
         user_id=u_id,
-        occurred_on=date(2026, 2, 1),
+        occurred_on=day_1,
         data={"task": "initial"},
     )
     session.add(wl1)
@@ -47,7 +53,7 @@ def _seed_worklogs(session: Session, u_id: uuid.UUID) -> None:
     wl2 = WorklogRecord(
         type=constants.TYPE_WORKLOG,
         user_id=u_id,
-        occurred_on=date(2026, 2, 5),
+        occurred_on=day_5,
         data={"task": "follow-up"},
     )
     session.add(wl2)
@@ -59,7 +65,7 @@ def _seed_worklogs(session: Session, u_id: uuid.UUID) -> None:
         user_id=u_id,
         parent_id=wl1.id,
         amount=120.0,
-        occurred_on=date(2026, 2, 1),
+        occurred_on=day_1,
         data={"note": "segment-1"},
     )
     session.add(seg1)
@@ -70,7 +76,7 @@ def _seed_worklogs(session: Session, u_id: uuid.UUID) -> None:
         user_id=u_id,
         parent_id=wl1.id,
         amount=80.0,
-        occurred_on=date(2026, 2, 2),
+        occurred_on=day_2,
         data={"note": "segment-2"},
     )
     session.add(seg2)
@@ -81,7 +87,7 @@ def _seed_worklogs(session: Session, u_id: uuid.UUID) -> None:
         user_id=u_id,
         parent_id=wl1.id,
         amount=-15.0,
-        occurred_on=date(2026, 2, 3),
+        occurred_on=day_3,
         data={"reason": "quality"},
     )
     session.add(adj1)
@@ -92,7 +98,7 @@ def _seed_worklogs(session: Session, u_id: uuid.UUID) -> None:
         user_id=u_id,
         parent_id=wl2.id,
         amount=60.0,
-        occurred_on=date(2026, 2, 5),
+        occurred_on=day_5,
         data={"note": "segment-3"},
     )
     session.add(seg3)

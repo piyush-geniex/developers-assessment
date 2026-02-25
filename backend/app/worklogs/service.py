@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from sqlmodel import Session, select
 
@@ -43,18 +43,38 @@ def _group_remitted_items_by_worklog(
     return totals
 
 
+def _get_current_month_window() -> tuple[date, date, datetime, datetime]:
+    now = datetime.now(timezone.utc)
+    start_date = date(now.year, now.month, 1)
+    if now.month == 12:
+        end_date = date(now.year + 1, 1, 1)
+    else:
+        end_date = date(now.year, now.month + 1, 1)
+    start_dt = datetime(
+        start_date.year, start_date.month, start_date.day, tzinfo=timezone.utc
+    )
+    end_dt = datetime(end_date.year, end_date.month, end_date.day, tzinfo=timezone.utc)
+    return start_date, end_date, start_dt, end_dt
+
+
 def _get_remitted_item_amounts(
-    session: Session, worklog_ids: list[int]
+    session: Session,
+    worklog_ids: list[int],
+    start_dt: datetime | None = None,
+    end_dt: datetime | None = None,
 ) -> dict[int, float]:
     if not worklog_ids:
         return {}
 
-    remittances = session.exec(
-        select(WorklogRecord).where(
-            WorklogRecord.type == constants.TYPE_REMITTANCE,
-            WorklogRecord.status == constants.REMITTANCE_STATUS_REMITTED,
-        )
-    ).all()
+    remittance_filters = [
+        WorklogRecord.type == constants.TYPE_REMITTANCE,
+        WorklogRecord.status == constants.REMITTANCE_STATUS_REMITTED,
+    ]
+    if start_dt and end_dt:
+        remittance_filters.append(WorklogRecord.created_at >= start_dt)
+        remittance_filters.append(WorklogRecord.created_at < end_dt)
+
+    remittances = session.exec(select(WorklogRecord).where(*remittance_filters)).all()
     remittance_ids = [record.id for record in remittances if record.id is not None]
     if not remittance_ids:
         return {}
@@ -117,16 +137,21 @@ class WorklogService:
             segments = []
             adjustments = []
             if worklog_ids:
+                start_date, end_date, start_dt, end_dt = _get_current_month_window()
                 segments = session.exec(
                     select(WorklogRecord).where(
                         WorklogRecord.type == constants.TYPE_SEGMENT,
                         WorklogRecord.parent_id.in_(worklog_ids),
+                        WorklogRecord.occurred_on >= start_date,
+                        WorklogRecord.occurred_on < end_date,
                     )
                 ).all()
                 adjustments = session.exec(
                     select(WorklogRecord).where(
                         WorklogRecord.type == constants.TYPE_ADJUSTMENT,
                         WorklogRecord.parent_id.in_(worklog_ids),
+                        WorklogRecord.occurred_on >= start_date,
+                        WorklogRecord.occurred_on < end_date,
                     )
                 ).all()
 
@@ -173,22 +198,29 @@ class WorklogService:
                 if not worklog_ids:
                     continue
 
+                start_date, end_date, start_dt, end_dt = _get_current_month_window()
                 segments = session.exec(
                     select(WorklogRecord).where(
                         WorklogRecord.type == constants.TYPE_SEGMENT,
                         WorklogRecord.parent_id.in_(worklog_ids),
+                        WorklogRecord.occurred_on >= start_date,
+                        WorklogRecord.occurred_on < end_date,
                     )
                 ).all()
                 adjustments = session.exec(
                     select(WorklogRecord).where(
                         WorklogRecord.type == constants.TYPE_ADJUSTMENT,
                         WorklogRecord.parent_id.in_(worklog_ids),
+                        WorklogRecord.occurred_on >= start_date,
+                        WorklogRecord.occurred_on < end_date,
                     )
                 ).all()
 
                 segment_amounts = _group_amounts_by_parent(segments)
                 adjustment_amounts = _group_amounts_by_parent(adjustments)
-                remitted_amounts = _get_remitted_item_amounts(session, worklog_ids)
+                remitted_amounts = _get_remitted_item_amounts(
+                    session, worklog_ids, start_dt=start_dt, end_dt=end_dt
+                )
 
                 summaries = _build_worklog_summaries(
                     worklogs, segment_amounts, adjustment_amounts, remitted_amounts
