@@ -1,0 +1,195 @@
+{
+    "list_all_worklogs": {
+        "data": [
+            {
+                "id": "d83453be-98bd-4777-bcb9-5b56705f4457",
+                "user_id": "6ab0c008-6881-4b91-ad04-1f161cbc7074",
+                "task_name": "Frontend redesign",
+                "hourly_rate": 50.0,
+                "description": "Redesign landing page",
+                "created_at": "2026-01-12T19:16:47.668214",
+                "amount": 300.0,
+                "remittance_status": "REMITTED"
+            },
+            {
+                "id": "bd552e89-6d3f-4e8b-9724-9729d7870212",
+                "user_id": "6ab0c008-6881-4b91-ad04-1f161cbc7074",
+                "task_name": "API integration",
+                "hourly_rate": 55.0,
+                "description": "Integrate payment API",
+                "created_at": "2026-02-16T19:16:47.668214",
+                "amount": 300.0,
+                "remittance_status": "UNREMITTED"
+            },
+            {
+                "id": "32eda805-043b-4381-817c-514bfcacc2e0",
+                "user_id": "6ab0c008-6881-4b91-ad04-1f161cbc7074",
+                "task_name": "Bug fixes",
+                "hourly_rate": 50.0,
+                "description": "Fix production bugs",
+                "created_at": "2026-02-24T19:16:47.668214",
+                "amount": 200.0,
+                "remittance_status": "UNREMITTED"
+            },
+            {
+                "id": "d050b12c-837a-43cd-9c76-b4d7e4fe14d8",
+                "user_id": "4d3e76bb-31ba-4c62-a9bb-ba911a5caba6",
+                "task_name": "Database migration",
+                "hourly_rate": 60.0,
+                "description": "Migrate legacy database schema",
+                "created_at": "2026-01-17T19:16:47.668214",
+                "amount": 500.0,
+                "remittance_status": "REMITTED"
+            },
+            {
+                "id": "29835c4b-2c2a-4762-9709-7e7eff895d77",
+                "user_id": "4d3e76bb-31ba-4c62-a9bb-ba911a5caba6",
+                "task_name": "API documentation",
+                "hourly_rate": 45.0,
+                "description": "Write API endpoint docs",
+                "created_at": "2026-02-11T19:16:47.668214",
+                "amount": 270.0,
+                "remittance_status": "UNREMITTED"
+            },
+            {
+                "id": "22b8efde-3738-4fbe-9cfd-bc53c8973651",
+                "user_id": "acaba10b-91ea-4f89-9c67-482ee9762d9c",
+                "task_name": "Mobile app testing",
+                "hourly_rate": 40.0,
+                "description": "QA testing for mobile release",
+                "created_at": "2026-02-19T19:16:47.668214",
+                "amount": 320.0,
+                "remittance_status": "UNREMITTED"
+            }
+        ],
+        "count": 6
+    },
+    "list_worklogs_remitted": {
+        "data": [
+            {
+                "id": "d83453be-98bd-4777-bcb9-5b56705f4457",
+                "user_id": "6ab0c008-6881-4b91-ad04-1f161cbc7074",
+                "task_name": "Frontend redesign",
+                "hourly_rate": 50.0,
+                "description": "Redesign landing page",
+                "created_at": "2026-01-12T19:16:47.668214",
+                "amount": 300.0,
+                "remittance_status": "REMITTED"
+            },
+            {
+                "id": "d050b12c-837a-43cd-9c76-b4d7e4fe14d8",
+                "user_id": "4d3e76bb-31ba-4c62-a9bb-ba911a5caba6",
+                "task_name": "Database migration",
+                "hourly_rate": 60.0,
+                "description": "Migrate legacy database schema",
+                "created_at": "2026-01-17T19:16:47.668214",
+                "amount": 500.0,
+                "remittance_status": "REMITTED"
+            }
+        ],
+        "count": 2
+    },
+    "list_worklogs_unremitted": {
+        "data": [
+            {
+                "id": "bd552e89-6d3f-4e8b-9724-9729d7870212",
+                "user_id": "6ab0c008-6881-4b91-ad04-1f161cbc7074",
+                "task_name": "API integration",
+                "hourly_rate": 55.0,
+                "description": "Integrate payment API",
+                "created_at": "2026-02-16T19:16:47.668214",
+                "amount": 300.0,
+                "remittance_status": "UNREMITTED"
+            },
+            {
+                "id": "32eda805-043b-4381-817c-514bfcacc2e0",
+                "user_id": "6ab0c008-6881-4b91-ad04-1f161cbc7074",
+                "task_name": "Bug fixes",
+                "hourly_rate": 50.0,
+                "description": "Fix production bugs",
+                "created_at": "2026-02-24T19:16:47.668214",
+                "amount": 200.0,
+                "remittance_status": "UNREMITTED"
+            },
+            {
+                "id": "29835c4b-2c2a-4762-9709-7e7eff895d77",
+                "user_id": "4d3e76bb-31ba-4c62-a9bb-ba911a5caba6",
+                "task_name": "API documentation",
+                "hourly_rate": 45.0,
+                "description": "Write API endpoint docs",
+                "created_at": "2026-02-11T19:16:47.668214",
+                "amount": 270.0,
+                "remittance_status": "UNREMITTED"
+            },
+            {
+                "id": "22b8efde-3738-4fbe-9cfd-bc53c8973651",
+                "user_id": "acaba10b-91ea-4f89-9c67-482ee9762d9c",
+                "task_name": "Mobile app testing",
+                "hourly_rate": 40.0,
+                "description": "QA testing for mobile release",
+                "created_at": "2026-02-19T19:16:47.668214",
+                "amount": 320.0,
+                "remittance_status": "UNREMITTED"
+            }
+        ],
+        "count": 4
+    },
+    "generate_remittances": {
+        "data": [
+            {
+                "id": "a4c40558-542e-417d-8c40-0edc38968e75",
+                "user_id": "6ab0c008-6881-4b91-ad04-1f161cbc7074",
+                "total_amount": 500.0,
+                "status": "PENDING",
+                "period_start": null,
+                "period_end": "2026-02-26T19:20:29.604544",
+                "created_at": "2026-02-26T19:20:29.604544",
+                "line_items": [
+                    {
+                        "id": "517101e1-4fdd-430f-8d36-8fa171e52c56",
+                        "work_log_id": "bd552e89-6d3f-4e8b-9724-9729d7870212",
+                        "amount": 300.0
+                    },
+                    {
+                        "id": "398ace86-13f2-4040-928c-6e74d7201d5f",
+                        "work_log_id": "32eda805-043b-4381-817c-514bfcacc2e0",
+                        "amount": 200.0
+                    }
+                ]
+            },
+            {
+                "id": "586f34ea-5504-4e3f-9170-3303a013c918",
+                "user_id": "4d3e76bb-31ba-4c62-a9bb-ba911a5caba6",
+                "total_amount": 270.0,
+                "status": "PENDING",
+                "period_start": null,
+                "period_end": "2026-02-26T19:20:29.623974",
+                "created_at": "2026-02-26T19:20:29.623974",
+                "line_items": [
+                    {
+                        "id": "6a0723cc-68e4-42f7-b31b-5e5b894efad8",
+                        "work_log_id": "29835c4b-2c2a-4762-9709-7e7eff895d77",
+                        "amount": 270.0
+                    }
+                ]
+            },
+            {
+                "id": "cf7237fe-b04b-4354-b123-98f033bdcd62",
+                "user_id": "acaba10b-91ea-4f89-9c67-482ee9762d9c",
+                "total_amount": 320.0,
+                "status": "PENDING",
+                "period_start": null,
+                "period_end": "2026-02-26T19:20:29.641204",
+                "created_at": "2026-02-26T19:20:29.641204",
+                "line_items": [
+                    {
+                        "id": "4120ba99-a51d-4840-98b1-526934163c01",
+                        "work_log_id": "22b8efde-3738-4fbe-9cfd-bc53c8973651",
+                        "amount": 320.0
+                    }
+                ]
+            }
+        ],
+        "count": 3
+    }
+}
