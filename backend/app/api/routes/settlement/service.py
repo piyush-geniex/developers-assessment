@@ -1,6 +1,6 @@
 import logging
 import uuid
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from sqlmodel import Session, select
@@ -35,7 +35,7 @@ class SettlementService:
 
     @staticmethod
     def _default_period() -> tuple[date, date]:
-        today = datetime.now(UTC).date()
+        today = datetime.utcnow().date()
         first_of_this_month = today.replace(day=1)
         prev_month_end = first_of_this_month - timedelta(days=1)
         prev_month_start = prev_month_end.replace(day=1)
