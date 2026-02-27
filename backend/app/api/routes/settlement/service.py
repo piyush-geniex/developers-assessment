@@ -74,13 +74,16 @@ class SettlementService:
         wls = session.exec(select(Record).where(Record.type == "worklog")).all()
         segs = session.exec(select(Record).where(Record.type == "segment")).all()
         adjs = session.exec(select(Record).where(Record.type == "adjustment")).all()
-        rmtncs = session.exec(select(Record).where(Record.type == "remittance")).all()
+        pts = session.exec(select(Record).where(Record.type == "payout_attempt")).all()
 
-        rmtnc_by_id: dict[uuid.UUID, Record] = {r.id: r for r in rmtncs}
+        # Only remittances that have at least one successful payout attempt
+        # are treated as actually remitted.
         rmtd_rmtnc_ids: set[uuid.UUID] = set()
-        for r in rmtncs:
-            if str(r.data.get("status")) == "REMITTED":
-                rmtd_rmtnc_ids.add(r.id)
+        for p in pts:
+            if p.parent_id is None:
+                continue
+            if str(p.data.get("status")) == "SUCCESS":
+                rmtd_rmtnc_ids.add(p.parent_id)
 
         allocs = session.exec(
             select(Record).where(Record.type == "allocation", Record.parent_id != None)  # noqa: E711
@@ -177,29 +180,37 @@ class SettlementService:
                 rmtncs = session.exec(
                     select(Record).where(Record.type == "remittance", Record.user_id == u_id)
                 ).all()
-                rmtnc_ids_in_p: set[uuid.UUID] = set()
-                rmtnc_sts: dict[uuid.UUID, str] = {}
-                for r in rmtncs:
+                pts = session.exec(
+                    select(Record).where(Record.type == "payout_attempt", Record.user_id == u_id)
+                ).all()
+
+                # Successful payout attempts for this user in this period
+                success_rmtnc_ids_in_p: set[uuid.UUID] = set()
+                for p in pts:
+                    if p.parent_id is None:
+                        continue
+                    r = next((x for x in rmtncs if x.id == p.parent_id), None)
+                    if r is None:
+                        continue
                     r_p_s = SettlementService._parse_date(r.data.get("period_start"))
                     r_p_e = SettlementService._parse_date(r.data.get("period_end"))
                     if r_p_s != p_s or r_p_e != p_e:
                         continue
-                    rmtnc_ids_in_p.add(r.id)
-                    rmtnc_sts[r.id] = str(r.data.get("status"))
+                    if str(p.data.get("status")) == "SUCCESS":
+                        success_rmtnc_ids_in_p.add(r.id)
 
                 allocs = []
-                if rmtnc_ids_in_p:
+                if success_rmtnc_ids_in_p:
                     allocs = session.exec(
                         select(Record).where(
-                            Record.type == "allocation", Record.parent_id.in_(rmtnc_ids_in_p)
+                            Record.type == "allocation",
+                            Record.parent_id.in_(success_rmtnc_ids_in_p),
                         )
                     ).all()
 
                 rmtd_by_wl: dict[uuid.UUID, float] = {}
                 for a in allocs:
                     if a.parent_id is None:
-                        continue
-                    if rmtnc_sts.get(a.parent_id) != "REMITTED":
                         continue
                     w_id_v = a.data.get("worklog_id")
                     try:
@@ -228,6 +239,7 @@ class SettlementService:
                 if abs(ttl) < 0.000001:
                     continue
 
+                # Start remittance as pending; final status is determined by payout attempt.
                 rmtnc = Record(
                     type="remittance",
                     user_id=u_id,
@@ -235,7 +247,7 @@ class SettlementService:
                         "period_start": p_s.isoformat(),
                         "period_end": p_e.isoformat(),
                         "amount": ttl,
-                        "status": "REMITTED",
+                        "status": "PENDING",
                     },
                 )
                 session.add(rmtnc)
@@ -251,13 +263,21 @@ class SettlementService:
                     session.add(al)
                     session.commit()
 
+                # For simplicity, treat positive/zero amounts as successful payouts
+                # and negative amounts (clawbacks) as failed payout attempts to
+                # demonstrate failure handling.
+                payout_status = "SUCCESS" if ttl >= 0 else "FAILED"
+
                 p = Record(
                     type="payout_attempt",
                     user_id=u_id,
                     parent_id=rmtnc.id,
-                    data={"status": "SUCCESS"},
+                    data={"status": payout_status},
                 )
                 session.add(p)
+                # Update remittance status based on payout result.
+                rmtnc.data["status"] = "REMITTED" if payout_status == "SUCCESS" else "FAILED"
+                session.add(rmtnc)
                 session.commit()
 
                 out.append(
@@ -267,7 +287,7 @@ class SettlementService:
                         "period_start": p_s,
                         "period_end": p_e,
                         "amount": ttl,
-                        "status": "REMITTED",
+                        "status": rmtnc.data.get("status", "PENDING"),
                     }
                 )
             except Exception as e:
