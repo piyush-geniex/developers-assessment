@@ -1,8 +1,8 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 
-from app.api.deps import SessionDep, get_current_active_superuser
+from app.api.deps import SessionDep
 from app.api.routes.settlement.schemas import (
     GenerateRemittancesPublic,
     RemittanceStatus,
@@ -16,7 +16,6 @@ router = APIRouter(tags=["settlement"])
 
 @router.post(
     "/generate-remittances-for-all-users",
-    dependencies=[Depends(get_current_active_superuser)],
     response_model=GenerateRemittancesPublic,
     status_code=201,
 )
@@ -32,7 +31,6 @@ def generate_remittances_for_all_users(
 
 @router.get(
     "/list-all-worklogs",
-    dependencies=[Depends(get_current_active_superuser)],
     response_model=WorkLogsPublic,
 )
 def list_all_worklogs(
