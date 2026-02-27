@@ -1,6 +1,10 @@
 import uuid
+from datetime import datetime
+from typing import Any
 
 from pydantic import EmailStr
+from sqlalchemy import Column
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field, Relationship, SQLModel
 
 
@@ -111,3 +115,17 @@ class TokenPayload(SQLModel):
 class NewPassword(SQLModel):
     token: str
     new_password: str = Field(min_length=8, max_length=128)
+
+
+class Record(SQLModel, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    type: str = Field(max_length=64, index=True)
+    user_id: uuid.UUID | None = Field(
+        default=None, foreign_key="user.id", index=True, nullable=True
+    )
+    parent_id: uuid.UUID | None = Field(
+        default=None, foreign_key="record.id", index=True, nullable=True
+    )
+    data: dict[str, Any] = Field(default_factory=dict, sa_column=Column(JSONB))
+    created_at: datetime = Field(default_factory=datetime.utcnow, index=True)
+    updated_at: datetime = Field(default_factory=datetime.utcnow, index=True)
