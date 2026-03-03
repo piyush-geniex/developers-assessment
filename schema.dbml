@@ -1,0 +1,53 @@
+// WorkLog Settlement System - Database Schema
+
+Table user {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  email varchar(255) [unique, not null]
+  is_active boolean [not null, default: true]
+  is_superuser boolean [not null, default: false]
+  full_name varchar(255)
+  hashed_password varchar [not null]
+}
+
+Table item {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  title varchar(255) [not null]
+  description varchar(255)
+  owner_id uuid [not null, ref: > user.id]
+}
+
+Table remittance {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  user_id uuid [not null, ref: > user.id]
+  total_amount float [not null, default: 0.0]
+  status varchar [not null, default: 'PENDING', note: 'PENDING | PAID | FAILED | CANCELLED']
+  period_start date [not null]
+  period_end date [not null]
+  created_at datetime [not null]
+
+  indexes {
+    user_id
+    status
+    created_at
+  }
+}
+
+Table worklog {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  user_id uuid [not null, ref: > user.id]
+  task varchar(255) [not null]
+  hours float [not null, default: 0.0]
+  rate_per_hour float [not null, default: 0.0]
+  adjustment float [not null, default: 0.0, note: 'Negative for deductions']
+  remittance_id uuid [ref: > remittance.id, note: 'NULL means unremitted']
+  status varchar [not null, default: 'ACTIVE', note: 'ACTIVE | REMOVED']
+  created_at datetime [not null]
+  updated_at datetime [not null]
+
+  indexes {
+    user_id
+    remittance_id
+    status
+    created_at
+  }
+}

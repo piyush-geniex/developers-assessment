@@ -1,0 +1,193 @@
+{
+  "endpoints": {
+    "POST /api/v1/generate-remittances-for-all-users": {
+      "description": "Generate remittances for all users based on eligible work",
+      "sample_response": {
+        "remittances": [
+          {
+            "id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+            "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "total_amount": 807.5,
+            "status": "PENDING",
+            "period_start": "2026-03-01",
+            "period_end": "2026-03-03",
+            "created_at": "2026-03-03T12:00:00"
+          }
+        ],
+        "processed": 1,
+        "total": 1
+      }
+    },
+    "GET /api/v1/list-all-worklogs": {
+      "description": "List all worklogs with filtering and amount information",
+      "query_parameters": {
+        "remittanceStatus": "REMITTED | UNREMITTED (optional)"
+      },
+      "sample_response": {
+        "data": [
+          {
+            "id": "b1c2d3e4-f5a6-7890-bcde-fa1234567890",
+            "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "task": "Backend API Development",
+            "hours": 8.0,
+            "rate_per_hour": 50.0,
+            "adjustment": 0.0,
+            "amount": 400.0,
+            "remittance_id": null,
+            "status": "ACTIVE",
+            "created_at": "2026-02-26T12:00:00"
+          },
+          {
+            "id": "c2d3e4f5-a6b7-8901-cdef-ab1234567890",
+            "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "task": "Code Review",
+            "hours": 3.5,
+            "rate_per_hour": 45.0,
+            "adjustment": 0.0,
+            "amount": 157.5,
+            "remittance_id": null,
+            "status": "ACTIVE",
+            "created_at": "2026-02-28T12:00:00"
+          },
+          {
+            "id": "d3e4f5a6-b7c8-9012-defa-bc1234567890",
+            "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "task": "Database Migration",
+            "hours": 5.0,
+            "rate_per_hour": 55.0,
+            "adjustment": -25.0,
+            "amount": 250.0,
+            "remittance_id": null,
+            "status": "ACTIVE",
+            "created_at": "2026-03-01T12:00:00"
+          },
+          {
+            "id": "e4f5a6b7-c8d9-0123-efab-cd1234567890",
+            "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "task": "Disputed Work",
+            "hours": 2.0,
+            "rate_per_hour": 50.0,
+            "adjustment": 0.0,
+            "amount": 100.0,
+            "remittance_id": null,
+            "status": "REMOVED",
+            "created_at": "2026-02-21T12:00:00"
+          },
+          {
+            "id": "f5a6b7c8-d9e0-1234-fabc-de1234567890",
+            "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "task": "Previous Month Work",
+            "hours": 4.0,
+            "rate_per_hour": 50.0,
+            "adjustment": 0.0,
+            "amount": 200.0,
+            "remittance_id": "aabbccdd-eeff-1122-3344-556677889900",
+            "status": "ACTIVE",
+            "created_at": "2026-01-27T12:00:00"
+          },
+          {
+            "id": "a6b7c8d9-e0f1-2345-abcd-ef1234567890",
+            "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "task": "Failed Settlement Work",
+            "hours": 3.0,
+            "rate_per_hour": 50.0,
+            "adjustment": 0.0,
+            "amount": 150.0,
+            "remittance_id": "bbccddee-ff00-1122-3344-556677889900",
+            "status": "ACTIVE",
+            "created_at": "2026-02-11T12:00:00"
+          }
+        ],
+        "count": 6
+      }
+    },
+    "GET /api/v1/list-all-worklogs?remittanceStatus=UNREMITTED": {
+      "description": "List only unremitted worklogs",
+      "sample_response": {
+        "data": [
+          {
+            "id": "b1c2d3e4-f5a6-7890-bcde-fa1234567890",
+            "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "task": "Backend API Development",
+            "hours": 8.0,
+            "rate_per_hour": 50.0,
+            "adjustment": 0.0,
+            "amount": 400.0,
+            "remittance_id": null,
+            "status": "ACTIVE",
+            "created_at": "2026-02-26T12:00:00"
+          },
+          {
+            "id": "c2d3e4f5-a6b7-8901-cdef-ab1234567890",
+            "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "task": "Code Review",
+            "hours": 3.5,
+            "rate_per_hour": 45.0,
+            "adjustment": 0.0,
+            "amount": 157.5,
+            "remittance_id": null,
+            "status": "ACTIVE",
+            "created_at": "2026-02-28T12:00:00"
+          },
+          {
+            "id": "d3e4f5a6-b7c8-9012-defa-bc1234567890",
+            "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "task": "Database Migration",
+            "hours": 5.0,
+            "rate_per_hour": 55.0,
+            "adjustment": -25.0,
+            "amount": 250.0,
+            "remittance_id": null,
+            "status": "ACTIVE",
+            "created_at": "2026-03-01T12:00:00"
+          },
+          {
+            "id": "e4f5a6b7-c8d9-0123-efab-cd1234567890",
+            "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "task": "Disputed Work",
+            "hours": 2.0,
+            "rate_per_hour": 50.0,
+            "adjustment": 0.0,
+            "amount": 100.0,
+            "remittance_id": null,
+            "status": "REMOVED",
+            "created_at": "2026-02-21T12:00:00"
+          }
+        ],
+        "count": 4
+      }
+    },
+    "GET /api/v1/list-all-worklogs?remittanceStatus=REMITTED": {
+      "description": "List only remitted worklogs",
+      "sample_response": {
+        "data": [
+          {
+            "id": "f5a6b7c8-d9e0-1234-fabc-de1234567890",
+            "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "task": "Previous Month Work",
+            "hours": 4.0,
+            "rate_per_hour": 50.0,
+            "adjustment": 0.0,
+            "amount": 200.0,
+            "remittance_id": "aabbccdd-eeff-1122-3344-556677889900",
+            "status": "ACTIVE",
+            "created_at": "2026-01-27T12:00:00"
+          },
+          {
+            "id": "a6b7c8d9-e0f1-2345-abcd-ef1234567890",
+            "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "task": "Failed Settlement Work",
+            "hours": 3.0,
+            "rate_per_hour": 50.0,
+            "adjustment": 0.0,
+            "amount": 150.0,
+            "remittance_id": "bbccddee-ff00-1122-3344-556677889900",
+            "status": "ACTIVE",
+            "created_at": "2026-02-11T12:00:00"
+          }
+        ],
+        "count": 2
+      }
+    }
+  }
+}
