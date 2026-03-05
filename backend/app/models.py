@@ -44,6 +44,8 @@ class User(UserBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     hashed_password: str
     items: list["Item"] = Relationship(back_populates="owner", cascade_delete=True)
+    worklogs: list["WorkLog"] = Relationship(back_populates="user", cascade_delete=True)
+    remittances: list["Remittance"] = Relationship(back_populates="user", cascade_delete=True)
 
 
 # Properties to return via API, id is always required
@@ -111,3 +113,60 @@ class TokenPayload(SQLModel):
 class NewPassword(SQLModel):
     token: str
     new_password: str = Field(min_length=8, max_length=128)
+
+
+# WorkLog / TimeSegment / Remittance models for the assessment
+from datetime import datetime
+from enum import Enum
+from typing import List
+
+
+class RemittanceStatus(str, Enum):
+    REMITTED = "REMITTED"
+    UNREMITTED = "UNREMITTED"
+    FAILED = "FAILED"
+
+
+class WorkLogBase(SQLModel):
+    title: str
+    description: str | None = None
+
+
+class WorkLog(WorkLogBase, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    user_id: uuid.UUID | None = Field(foreign_key="user.id", nullable=True, ondelete="CASCADE")
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    user: User | None = Relationship(back_populates="worklogs")
+    segments: List["TimeSegment"] = Relationship(back_populates="worklog", cascade_delete=True)
+
+
+class TimeSegment(SQLModel, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    worklog_id: uuid.UUID = Field(foreign_key="worklog.id", nullable=False)
+    amount_cents: int = Field(default=0, ge=0)
+    notes: str | None = None
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    worklog: WorkLog | None = Relationship(back_populates="segments")
+    remittance_lines: List["RemittanceLine"] = Relationship(back_populates="timesegment")
+
+
+class Remittance(SQLModel, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    user_id: uuid.UUID = Field(foreign_key="user.id", nullable=False, ondelete="CASCADE")
+    period_start: datetime
+    period_end: datetime
+    amount_cents: int = Field(default=0)
+    status: RemittanceStatus = Field(default=RemittanceStatus.REMITTED)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    user: User | None = Relationship(back_populates="remittances")
+    lines: List["RemittanceLine"] = Relationship(back_populates="remittance", cascade_delete=True)
+
+
+class RemittanceLine(SQLModel, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    remittance_id: uuid.UUID = Field(foreign_key="remittance.id", nullable=False, ondelete="CASCADE")
+    timesegment_id: uuid.UUID = Field(foreign_key="timesegment.id", nullable=False)
+    amount_cents: int = Field(default=0)
+    remittance: Remittance | None = Relationship(back_populates="lines")
+    timesegment: TimeSegment | None = Relationship(back_populates="remittance_lines")
+
