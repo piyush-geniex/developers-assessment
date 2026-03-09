@@ -1,0 +1,44 @@
+{
+  "generate-remittances-for-all-users": {
+    "total_batches": 2,
+    "total_worklogs_remitted": 3,
+    "total_amount_remitted": 3910.0,
+    "batches": [
+      {
+        "remittance_id": "95759018-6cfd-4fc6-b48a-f2f25274bb4a",
+        "freelancer_id": "61ab87c0-ff53-4eb3-bf72-4ed1b86ba1b6",
+        "freelancer_name": "Avery Brooks",
+        "worklog_ids": [
+          "3f1bb61b-e6df-4abf-a35e-5484c4f64f4f",
+          "c71773ba-2e4f-4c20-a0ad-ea1ec4c36d10"
+        ],
+        "total_amount": 1960.0,
+        "status": "CONFIRMED",
+        "confirmed_at": "2026-03-06T14:00:00.000Z"
+      },
+      {
+        "remittance_id": "c3d1019a-a9c0-4f93-a4a4-e6db4f9444f3",
+        "freelancer_id": "db9914ec-7652-428c-bb4f-a4e4d01843c4",
+        "freelancer_name": "Noah Kim",
+        "worklog_ids": ["bc1988b2-6dc8-40b3-a086-71e096034f89"],
+        "total_amount": 1950.0,
+        "status": "CONFIRMED",
+        "confirmed_at": "2026-03-06T14:00:00.000Z"
+      }
+    ]
+  },
+  "list-all-worklogs?remittanceStatus=UNREMITTED": {
+    "data": [
+      {
+        "worklog_id": "a3ac6e57-cfc2-4201-b0a8-5348d5ca9abf",
+        "task_name": "API performance tuning",
+        "freelancer_name": "Riley Patel",
+        "period_start": "2026-02-10T00:00:00Z",
+        "period_end": "2026-02-18T23:59:59Z",
+        "amount": 1650.0,
+        "remittance_status": "UNREMITTED"
+      }
+    ],
+    "count": 1
+  }
+}
