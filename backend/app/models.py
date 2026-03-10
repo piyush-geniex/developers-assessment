@@ -1,4 +1,5 @@
 import uuid
+from datetime import date, datetime, timezone
 
 from pydantic import EmailStr
 from sqlmodel import Field, Relationship, SQLModel
@@ -111,3 +112,58 @@ class TokenPayload(SQLModel):
 class NewPassword(SQLModel):
     token: str
     new_password: str = Field(min_length=8, max_length=128)
+
+
+# --- WorkLog Settlement Domain ---
+
+
+class WorkLog(SQLModel, table=True):
+    __tablename__ = "worklog"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    user_id: uuid.UUID = Field(foreign_key="user.id", index=True, nullable=False)
+    task_name: str = Field(max_length=255)
+    hourly_rate: float = Field(ge=0)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class WorkLogSegment(SQLModel, table=True):
+    __tablename__ = "worklog_segment"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    worklog_id: uuid.UUID = Field(foreign_key="worklog.id", index=True, nullable=False)
+    hours: float = Field(ge=0)
+    recorded_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), index=True)
+    is_voided: bool = Field(default=False)
+
+
+class WorkLogAdjustment(SQLModel, table=True):
+    __tablename__ = "worklog_adjustment"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    worklog_id: uuid.UUID = Field(foreign_key="worklog.id", index=True, nullable=False)
+    amount_delta: float = Field()
+    reason: str | None = Field(default=None, max_length=512)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), index=True)
+
+
+class Remittance(SQLModel, table=True):
+    __tablename__ = "remittance"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    user_id: uuid.UUID = Field(foreign_key="user.id", index=True, nullable=False)
+    period_start: date = Field(index=True)
+    period_end: date = Field(index=True)
+    total_amount: float = Field()
+    status: str = Field(max_length=32, index=True)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), index=True)
+
+
+class RemittanceWorkLog(SQLModel, table=True):
+    __tablename__ = "remittance_worklog"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    remittance_id: uuid.UUID = Field(foreign_key="remittance.id", index=True, nullable=False)
+    worklog_id: uuid.UUID = Field(foreign_key="worklog.id", index=True, nullable=False)
+    amount_included: float = Field(ge=0)

@@ -6,9 +6,11 @@ services:
   # etc. To enable it, update .env, set:
   # DOMAIN=localhost.tiangolo.com
   proxy:
-    image: traefik:3.0
+    # 3.6+ required for Docker 29.x (min API 1.44); see traefik/traefik#12253
+    image: traefik:3.6
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - traefik-dev-certificates:/certificates
     ports:
       - "80:80"
       - "8090:8080"
@@ -24,6 +26,10 @@ services:
       - --entrypoints.http.address=:80
       # Create an entrypoint "https" listening on port 443
       - --entrypoints.https.address=:443
+      # Certificate resolver "le" required by service labels; for local dev HTTPS may not get real certs
+      - --certificatesresolvers.le.acme.email=dev@example.com
+      - --certificatesresolvers.le.acme.storage=/certificates/acme.json
+      - --certificatesresolvers.le.acme.tlschallenge=true
       # Enable the access log, with HTTP requests
       - --accesslog
       # Enable the Traefik log, for configurations and errors
@@ -100,6 +106,9 @@ services:
         - NODE_ENV=development
 
   
+
+volumes:
+  traefik-dev-certificates:
 
 networks:
   traefik-public:

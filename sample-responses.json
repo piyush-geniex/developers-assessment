@@ -1,0 +1,67 @@
+{
+  "list-all-worklogs": {
+    "description": "GET /api/v1/list-all-worklogs",
+    "examples": {
+      "no_filter": {
+        "request": "GET /api/v1/list-all-worklogs",
+        "response": [
+          {
+            "id": "550e8400-e29b-41d4-a716-446655440001",
+            "user_id": "550e8400-e29b-41d4-a716-446655440000",
+            "task_name": "API Integration",
+            "hourly_rate": 50.0,
+            "amount": 375.0,
+            "created_at": "2026-03-01T10:00:00+00:00"
+          },
+          {
+            "id": "550e8400-e29b-41d4-a716-446655440002",
+            "user_id": "550e8400-e29b-41d4-a716-446655440000",
+            "task_name": "Bug Fixes",
+            "hourly_rate": 45.0,
+            "amount": 180.0,
+            "created_at": "2026-03-05T14:30:00+00:00"
+          }
+        ]
+      },
+      "remittanceStatus_UNREMITTED": {
+        "request": "GET /api/v1/list-all-worklogs?remittanceStatus=UNREMITTED",
+        "response": [
+          {
+            "id": "550e8400-e29b-41d4-a716-446655440002",
+            "user_id": "550e8400-e29b-41d4-a716-446655440000",
+            "task_name": "Bug Fixes",
+            "hourly_rate": 45.0,
+            "amount": 180.0,
+            "created_at": "2026-03-05T14:30:00+00:00"
+          }
+        ]
+      },
+      "remittanceStatus_REMITTED": {
+        "request": "GET /api/v1/list-all-worklogs?remittanceStatus=REMITTED",
+        "response": [
+          {
+            "id": "550e8400-e29b-41d4-a716-446655440001",
+            "user_id": "550e8400-e29b-41d4-a716-446655440000",
+            "task_name": "API Integration",
+            "hourly_rate": 50.0,
+            "amount": 375.0,
+            "created_at": "2026-03-01T10:00:00+00:00"
+          }
+        ]
+      }
+    }
+  },
+  "generate-remittances-for-all-users": {
+    "description": "POST /api/v1/generate-remittances-for-all-users",
+    "request_body": {
+      "period_start": "2026-03-01",
+      "period_end": "2026-03-31"
+    },
+    "response": {
+      "remittances_created": 2,
+      "total_amount": 555.0,
+      "period_start": "2026-03-01",
+      "period_end": "2026-03-31"
+    }
+  }
+}

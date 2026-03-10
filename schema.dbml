@@ -1,0 +1,57 @@
+Table user {
+  id uuid [pk]
+  email varchar(255) [unique, note: 'User email']
+  is_active boolean [default: true]
+  is_superuser boolean [default: false]
+  full_name varchar(255)
+  hashed_password varchar [note: 'Bcrypt hashed password']
+}
+
+Table item {
+  id uuid [pk]
+  owner_id uuid [ref: > user.id, note: 'FK to user']
+  title varchar(255)
+  description varchar(255)
+}
+
+Table worklog {
+  id uuid [pk]
+  user_id uuid [ref: > user.id, note: 'Worker who performed the work']
+  task_name varchar(255) [note: 'Name of the task']
+  hourly_rate float [note: 'Rate per hour for this worklog']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table worklog_segment {
+  id uuid [pk]
+  worklog_id uuid [ref: > worklog.id, note: 'Parent worklog']
+  hours float [note: 'Duration in hours']
+  recorded_at timestamp [note: 'When segment was recorded']
+  is_voided boolean [default: false, note: 'Questioned/removed segments']
+}
+
+Table worklog_adjustment {
+  id uuid [pk]
+  worklog_id uuid [ref: > worklog.id]
+  amount_delta float [note: 'Positive or negative adjustment']
+  reason varchar(512) [note: 'Reason for adjustment']
+  created_at timestamp
+}
+
+Table remittance {
+  id uuid [pk]
+  user_id uuid [ref: > user.id, note: 'Recipient of payout']
+  period_start date [note: 'Settlement period start']
+  period_end date [note: 'Settlement period end']
+  total_amount float [note: 'Payout amount']
+  status varchar(32) [note: 'PENDING, SUCCESS, FAILED, CANCELLED']
+  created_at timestamp
+}
+
+Table remittance_worklog {
+  id uuid [pk]
+  remittance_id uuid [ref: > remittance.id, note: 'Which remittance']
+  worklog_id uuid [ref: > worklog.id, note: 'Which worklog was settled']
+  amount_included float [note: 'Amount from this worklog in this remittance']
+}
