@@ -1,4 +1,6 @@
 import uuid
+from datetime import date, datetime
+from typing import Literal
 
 from pydantic import EmailStr
 from sqlmodel import Field, Relationship, SQLModel
@@ -89,6 +91,94 @@ class ItemPublic(ItemBase):
 
 class ItemsPublic(SQLModel):
     data: list[ItemPublic]
+    count: int
+
+
+# --- WorkLog Settlement (Backend Assessment) ---
+
+REMITTANCE_STATUS_SUCCEEDED = "SUCCEEDED"
+REMITTANCE_STATUS_FAILED = "FAILED"
+REMITTANCE_STATUS_CANCELLED = "CANCELLED"
+
+SEGMENT_STATUS_APPROVED = "approved"
+SEGMENT_STATUS_REMOVED = "removed"
+
+
+class Remittance(SQLModel, table=True):
+    __tablename__ = "remittance"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    user_id: uuid.UUID = Field(foreign_key="user.id", index=True)
+    amount: float = Field()
+    period_start: date = Field(index=True)
+    period_end: date = Field(index=True)
+    status: str = Field(max_length=32, index=True)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+class WorkLog(SQLModel, table=True):
+    __tablename__ = "worklog"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    user_id: uuid.UUID = Field(foreign_key="user.id", index=True)
+    item_id: uuid.UUID = Field(foreign_key="item.id", index=True)
+    remittance_id: uuid.UUID | None = Field(
+        default=None, foreign_key="remittance.id", index=True
+    )
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+class TimeSegment(SQLModel, table=True):
+    __tablename__ = "time_segment"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    worklog_id: uuid.UUID = Field(foreign_key="worklog.id", index=True)
+    duration_minutes: float = Field()
+    rate_per_hour: float = Field()
+    status: str = Field(max_length=32, index=True)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+class Adjustment(SQLModel, table=True):
+    __tablename__ = "adjustment"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    worklog_id: uuid.UUID = Field(foreign_key="worklog.id", index=True)
+    amount: float = Field()
+    reason: str | None = Field(default=None, max_length=255)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+# Response models for settlement API
+class WorkLogListItem(SQLModel):
+    id: uuid.UUID
+    user_id: uuid.UUID
+    item_id: uuid.UUID
+    remittance_id: uuid.UUID | None
+    amount: float
+    created_at: datetime
+
+
+class WorkLogListResponse(SQLModel):
+    data: list[WorkLogListItem]
+    count: int
+
+
+RemittanceStatus = Literal["SUCCEEDED", "FAILED", "CANCELLED"]
+
+
+class RemittanceSummaryItem(SQLModel):
+    id: uuid.UUID
+    user_id: uuid.UUID
+    amount: float
+    period_start: date
+    period_end: date
+    status: RemittanceStatus
+    created_at: datetime
+
+
+class GenerateRemittancesResponse(SQLModel):
+    remittances: list[RemittanceSummaryItem]
     count: int
 
 

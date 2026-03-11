@@ -2,7 +2,14 @@ from sqlmodel import Session, create_engine, select
 
 from app import crud
 from app.core.config import settings
-from app.models import User, UserCreate
+from app.models import (
+    Item,
+    SEGMENT_STATUS_APPROVED,
+    TimeSegment,
+    User,
+    UserCreate,
+    WorkLog,
+)
 
 engine = create_engine(str(settings.SQLALCHEMY_DATABASE_URI))
 
@@ -31,3 +38,28 @@ def init_db(session: Session) -> None:
             is_superuser=True,
         )
         user = crud.create_user(session=session, user_create=user_in)
+
+    # Seed sample worklog data for assessment testing (if no worklogs exist)
+    existing = session.exec(select(WorkLog)).first()
+    if not existing and user:
+        item = Item(
+            title="Sample task",
+            description="Task for worklog demo",
+            owner_id=user.id,
+        )
+        session.add(item)
+        session.commit()
+        session.refresh(item)
+        wl = WorkLog(user_id=user.id, item_id=item.id)
+        session.add(wl)
+        session.commit()
+        session.refresh(wl)
+        for mins, rate in [(60.0, 25.0), (90.0, 25.0)]:
+            seg = TimeSegment(
+                worklog_id=wl.id,
+                duration_minutes=mins,
+                rate_per_hour=rate,
+                status=SEGMENT_STATUS_APPROVED,
+            )
+            session.add(seg)
+        session.commit()

@@ -1,0 +1,53 @@
+// WorkLog Settlement System - Database Schema
+// Backend Assessment: tables used for worklogs, time segments, remittances, adjustments
+
+Table user {
+  id uuid [pk]
+  email varchar(255) [unique, not null]
+  is_active boolean [not null]
+  is_superuser boolean [not null]
+  full_name varchar(255)
+  hashed_password varchar [not null]
+}
+
+Table item {
+  id uuid [pk]
+  title varchar(255) [not null]
+  description varchar(255)
+  owner_id uuid [not null, ref: > user.id]
+}
+
+Table remittance {
+  id uuid [pk]
+  user_id uuid [not null, ref: > user.id]
+  amount float [not null]
+  period_start date [not null]
+  period_end date [not null]
+  status varchar(32) [not null]
+  created_at datetime [not null]
+}
+
+Table worklog {
+  id uuid [pk]
+  user_id uuid [not null, ref: > user.id]
+  item_id uuid [not null, ref: > item.id]
+  remittance_id uuid [ref: > remittance.id]
+  created_at datetime [not null]
+}
+
+Table time_segment {
+  id uuid [pk]
+  worklog_id uuid [not null, ref: > worklog.id]
+  duration_minutes float [not null]
+  rate_per_hour float [not null]
+  status varchar(32) [not null]
+  created_at datetime [not null]
+}
+
+Table adjustment {
+  id uuid [pk]
+  worklog_id uuid [not null, ref: > worklog.id]
+  amount float [not null]
+  reason varchar(255)
+  created_at datetime [not null]
+}
