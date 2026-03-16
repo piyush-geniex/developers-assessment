@@ -1,0 +1,83 @@
+Table user {
+  id uuid [pk]
+  email varchar(255) [unique]
+  full_name varchar(255)
+  is_active boolean [default: true]
+  is_superuser boolean [default: false]
+  hashed_password varchar
+}
+
+Table item {
+  id uuid [pk]
+  title varchar(255)
+  description varchar(500)
+  owner_id uuid [ref: > user.id]
+}
+
+Table work_log {
+  id uuid [pk]
+  user_id uuid [ref: > user.id]
+  task_description varchar(500)
+  hourly_rate float
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    user_id
+  }
+}
+
+Table time_segment {
+  id uuid [pk]
+  work_log_id uuid [ref: > work_log.id]
+  hours float
+  description varchar(500)
+  is_active boolean [default: true]
+  recorded_at timestamp
+  created_at timestamp
+
+  indexes {
+    work_log_id
+  }
+}
+
+Table adjustment {
+  id uuid [pk]
+  work_log_id uuid [ref: > work_log.id]
+  amount float [note: 'Negative for deductions']
+  reason varchar(500)
+  created_at timestamp
+
+  indexes {
+    work_log_id
+  }
+}
+
+Table remittance {
+  id uuid [pk]
+  user_id uuid [ref: > user.id]
+  amount float
+  status varchar [note: 'PENDING | COMPLETED | FAILED | CANCELLED']
+  period_start date
+  period_end date
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    user_id
+    status
+  }
+}
+
+Table remittance_line_item {
+  id uuid [pk]
+  remittance_id uuid [ref: > remittance.id]
+  work_log_id uuid [ref: > work_log.id]
+  amount float [note: 'Current net amount of worklog at settlement time']
+  previously_remitted float [note: 'Amount already paid in prior COMPLETED remittances']
+
+  indexes {
+    remittance_id
+    work_log_id
+  }
+}

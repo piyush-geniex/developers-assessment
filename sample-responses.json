@@ -1,0 +1,436 @@
+{
+  "generate_remittances_for_all_users": {
+    "request": "POST /api/v1/settlement/generate-remittances-for-all-users",
+    "response": {
+      "remittances": [
+        {
+          "id": "d15205ee-73ab-45b8-b0fe-014c73f26cd3",
+          "user_id": "4c2b52df-6945-46f0-8e64-d15dbc658b31",
+          "amount": 690.0,
+          "status": "PENDING",
+          "period_start": "2026-03-01",
+          "period_end": "2026-03-16",
+          "created_at": "2026-03-16T07:31:49.707451",
+          "line_items": [
+            {
+              "id": "8ae68285-0efd-48f6-8b8b-9c6506ea029e",
+              "work_log_id": "c449a9f7-a538-4f55-bf3a-318c623da8e0",
+              "amount": 600.0,
+              "previously_remitted": 500.0
+            },
+            {
+              "id": "e0ba8d9b-4892-412e-b5e1-503517a6a83a",
+              "work_log_id": "b6ff511f-069e-4b42-90a5-80f4c608727f",
+              "amount": 430.0,
+              "previously_remitted": 0.0
+            },
+            {
+              "id": "de353d59-a02b-4a74-87db-824a48c598b7",
+              "work_log_id": "87db60dc-6ccc-48ce-b882-4c1aa06d7437",
+              "amount": 160.0,
+              "previously_remitted": 0.0
+            }
+          ]
+        },
+        {
+          "id": "cd2b6219-08c1-477c-b284-03629ed93482",
+          "user_id": "f4b404ab-b27b-464a-bd42-055c12c4e8f7",
+          "amount": 775.0,
+          "status": "PENDING",
+          "period_start": "2026-03-01",
+          "period_end": "2026-03-16",
+          "created_at": "2026-03-16T07:31:49.713301",
+          "line_items": [
+            {
+              "id": "484cb085-a85a-4043-a7ee-6948be53f935",
+              "work_log_id": "41d0357c-09ec-43c5-98b0-e6068ca9599e",
+              "amount": 550.0,
+              "previously_remitted": 0.0
+            },
+            {
+              "id": "c4db9f47-1a10-4e8c-a3e7-f9b4ddbce000",
+              "work_log_id": "18c8e1e0-b2a7-44a9-b264-f691f90d9dfb",
+              "amount": 225.0,
+              "previously_remitted": 0.0
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "list_all_worklogs_no_filter": {
+    "request": "GET /api/v1/settlement/list-all-worklogs",
+    "response": {
+      "worklogs": [
+        {
+          "id": "c449a9f7-a538-4f55-bf3a-318c623da8e0",
+          "user_id": "4c2b52df-6945-46f0-8e64-d15dbc658b31",
+          "task_description": "API Integration",
+          "hourly_rate": 50.0,
+          "total_hours": 12.0,
+          "gross_amount": 600.0,
+          "adjustments_total": 0.0,
+          "net_amount": 600.0,
+          "remitted_amount": 500.0,
+          "unremitted_amount": 100.0,
+          "time_segments": [
+            {
+              "id": "5bef4b27-9d73-44a5-a51a-c9426d099792",
+              "hours": 8.0,
+              "description": "Initial implementation",
+              "is_active": true,
+              "recorded_at": "2026-02-10T09:00:00"
+            },
+            {
+              "id": "97f2bea8-25f3-4e8b-84af-7c30e57dad10",
+              "hours": 2.0,
+              "description": "Bug fixes",
+              "is_active": true,
+              "recorded_at": "2026-02-12T09:00:00"
+            },
+            {
+              "id": "1e48907f-6d56-4299-8c59-56882dd378bd",
+              "hours": 2.0,
+              "description": "Additional API endpoints",
+              "is_active": true,
+              "recorded_at": "2026-03-05T09:00:00"
+            }
+          ],
+          "adjustments": []
+        },
+        {
+          "id": "b6ff511f-069e-4b42-90a5-80f4c608727f",
+          "user_id": "4c2b52df-6945-46f0-8e64-d15dbc658b31",
+          "task_description": "Database Optimization",
+          "hourly_rate": 60.0,
+          "total_hours": 8.0,
+          "gross_amount": 480.0,
+          "adjustments_total": -50.0,
+          "net_amount": 430.0,
+          "remitted_amount": 0.0,
+          "unremitted_amount": 430.0,
+          "time_segments": [
+            {
+              "id": "c84cdda1-fb89-422b-be82-acc0903f5897",
+              "hours": 5.0,
+              "description": "Query tuning",
+              "is_active": true,
+              "recorded_at": "2026-02-15T09:00:00"
+            },
+            {
+              "id": "e354dc6c-19e1-4f18-9109-6645f9a96e5d",
+              "hours": 3.0,
+              "description": "Index creation",
+              "is_active": true,
+              "recorded_at": "2026-02-16T09:00:00"
+            }
+          ],
+          "adjustments": [
+            {
+              "id": "9684f444-2a48-4b0f-8d22-c3a122fc6cef",
+              "amount": -50.0,
+              "reason": "Quality issue on query module",
+              "created_at": "2026-03-16T07:15:24.858927"
+            }
+          ]
+        },
+        {
+          "id": "87db60dc-6ccc-48ce-b882-4c1aa06d7437",
+          "user_id": "4c2b52df-6945-46f0-8e64-d15dbc658b31",
+          "task_description": "Documentation",
+          "hourly_rate": 40.0,
+          "total_hours": 4.0,
+          "gross_amount": 160.0,
+          "adjustments_total": 0.0,
+          "net_amount": 160.0,
+          "remitted_amount": 0.0,
+          "unremitted_amount": 160.0,
+          "time_segments": [
+            {
+              "id": "2ae9f88c-a3d9-4b90-9048-904199299246",
+              "hours": 4.0,
+              "description": "API docs",
+              "is_active": true,
+              "recorded_at": "2026-03-01T09:00:00"
+            }
+          ],
+          "adjustments": []
+        },
+        {
+          "id": "41d0357c-09ec-43c5-98b0-e6068ca9599e",
+          "user_id": "f4b404ab-b27b-464a-bd42-055c12c4e8f7",
+          "task_description": "Frontend Redesign",
+          "hourly_rate": 55.0,
+          "total_hours": 10.0,
+          "gross_amount": 550.0,
+          "adjustments_total": 0.0,
+          "net_amount": 550.0,
+          "remitted_amount": 0.0,
+          "unremitted_amount": 550.0,
+          "time_segments": [
+            {
+              "id": "bdcc8108-3f59-4c44-9d0b-876e93d32a4b",
+              "hours": 6.0,
+              "description": "Component refactor",
+              "is_active": true,
+              "recorded_at": "2026-02-10T09:00:00"
+            },
+            {
+              "id": "921de898-e21c-465d-b4dd-5532f780e302",
+              "hours": 4.0,
+              "description": "Responsive layout",
+              "is_active": true,
+              "recorded_at": "2026-02-12T09:00:00"
+            }
+          ],
+          "adjustments": []
+        },
+        {
+          "id": "18c8e1e0-b2a7-44a9-b264-f691f90d9dfb",
+          "user_id": "f4b404ab-b27b-464a-bd42-055c12c4e8f7",
+          "task_description": "Testing Suite",
+          "hourly_rate": 45.0,
+          "total_hours": 5.0,
+          "gross_amount": 225.0,
+          "adjustments_total": 0.0,
+          "net_amount": 225.0,
+          "remitted_amount": 0.0,
+          "unremitted_amount": 225.0,
+          "time_segments": [
+            {
+              "id": "1aa269ea-67ab-4077-90f2-040ba86334d3",
+              "hours": 3.0,
+              "description": "Unit tests",
+              "is_active": true,
+              "recorded_at": "2026-02-18T09:00:00"
+            },
+            {
+              "id": "a5efd047-b54d-42be-b09d-5d3cf3631594",
+              "hours": 2.0,
+              "description": "Integration tests",
+              "is_active": true,
+              "recorded_at": "2026-02-19T09:00:00"
+            },
+            {
+              "id": "05ab23b9-cded-4a68-a1b7-72585963c39c",
+              "hours": 1.0,
+              "description": "E2E tests",
+              "is_active": false,
+              "recorded_at": "2026-02-20T09:00:00"
+            }
+          ],
+          "adjustments": []
+        }
+      ]
+    }
+  },
+  "list_all_worklogs_remitted": {
+    "request": "GET /api/v1/settlement/list-all-worklogs?remittanceStatus=REMITTED",
+    "response": {
+      "worklogs": [
+        {
+          "id": "c449a9f7-a538-4f55-bf3a-318c623da8e0",
+          "user_id": "4c2b52df-6945-46f0-8e64-d15dbc658b31",
+          "task_description": "API Integration",
+          "hourly_rate": 50.0,
+          "total_hours": 12.0,
+          "gross_amount": 600.0,
+          "adjustments_total": 0.0,
+          "net_amount": 600.0,
+          "remitted_amount": 500.0,
+          "unremitted_amount": 100.0,
+          "time_segments": [
+            {
+              "id": "5bef4b27-9d73-44a5-a51a-c9426d099792",
+              "hours": 8.0,
+              "description": "Initial implementation",
+              "is_active": true,
+              "recorded_at": "2026-02-10T09:00:00"
+            },
+            {
+              "id": "97f2bea8-25f3-4e8b-84af-7c30e57dad10",
+              "hours": 2.0,
+              "description": "Bug fixes",
+              "is_active": true,
+              "recorded_at": "2026-02-12T09:00:00"
+            },
+            {
+              "id": "1e48907f-6d56-4299-8c59-56882dd378bd",
+              "hours": 2.0,
+              "description": "Additional API endpoints",
+              "is_active": true,
+              "recorded_at": "2026-03-05T09:00:00"
+            }
+          ],
+          "adjustments": []
+        }
+      ]
+    }
+  },
+  "list_all_worklogs_unremitted": {
+    "request": "GET /api/v1/settlement/list-all-worklogs?remittanceStatus=UNREMITTED",
+    "response": {
+      "worklogs": [
+        {
+          "id": "c449a9f7-a538-4f55-bf3a-318c623da8e0",
+          "user_id": "4c2b52df-6945-46f0-8e64-d15dbc658b31",
+          "task_description": "API Integration",
+          "hourly_rate": 50.0,
+          "total_hours": 12.0,
+          "gross_amount": 600.0,
+          "adjustments_total": 0.0,
+          "net_amount": 600.0,
+          "remitted_amount": 500.0,
+          "unremitted_amount": 100.0,
+          "time_segments": [
+            {
+              "id": "5bef4b27-9d73-44a5-a51a-c9426d099792",
+              "hours": 8.0,
+              "description": "Initial implementation",
+              "is_active": true,
+              "recorded_at": "2026-02-10T09:00:00"
+            },
+            {
+              "id": "97f2bea8-25f3-4e8b-84af-7c30e57dad10",
+              "hours": 2.0,
+              "description": "Bug fixes",
+              "is_active": true,
+              "recorded_at": "2026-02-12T09:00:00"
+            },
+            {
+              "id": "1e48907f-6d56-4299-8c59-56882dd378bd",
+              "hours": 2.0,
+              "description": "Additional API endpoints",
+              "is_active": true,
+              "recorded_at": "2026-03-05T09:00:00"
+            }
+          ],
+          "adjustments": []
+        },
+        {
+          "id": "b6ff511f-069e-4b42-90a5-80f4c608727f",
+          "user_id": "4c2b52df-6945-46f0-8e64-d15dbc658b31",
+          "task_description": "Database Optimization",
+          "hourly_rate": 60.0,
+          "total_hours": 8.0,
+          "gross_amount": 480.0,
+          "adjustments_total": -50.0,
+          "net_amount": 430.0,
+          "remitted_amount": 0.0,
+          "unremitted_amount": 430.0,
+          "time_segments": [
+            {
+              "id": "c84cdda1-fb89-422b-be82-acc0903f5897",
+              "hours": 5.0,
+              "description": "Query tuning",
+              "is_active": true,
+              "recorded_at": "2026-02-15T09:00:00"
+            },
+            {
+              "id": "e354dc6c-19e1-4f18-9109-6645f9a96e5d",
+              "hours": 3.0,
+              "description": "Index creation",
+              "is_active": true,
+              "recorded_at": "2026-02-16T09:00:00"
+            }
+          ],
+          "adjustments": [
+            {
+              "id": "9684f444-2a48-4b0f-8d22-c3a122fc6cef",
+              "amount": -50.0,
+              "reason": "Quality issue on query module",
+              "created_at": "2026-03-16T07:15:24.858927"
+            }
+          ]
+        },
+        {
+          "id": "87db60dc-6ccc-48ce-b882-4c1aa06d7437",
+          "user_id": "4c2b52df-6945-46f0-8e64-d15dbc658b31",
+          "task_description": "Documentation",
+          "hourly_rate": 40.0,
+          "total_hours": 4.0,
+          "gross_amount": 160.0,
+          "adjustments_total": 0.0,
+          "net_amount": 160.0,
+          "remitted_amount": 0.0,
+          "unremitted_amount": 160.0,
+          "time_segments": [
+            {
+              "id": "2ae9f88c-a3d9-4b90-9048-904199299246",
+              "hours": 4.0,
+              "description": "API docs",
+              "is_active": true,
+              "recorded_at": "2026-03-01T09:00:00"
+            }
+          ],
+          "adjustments": []
+        },
+        {
+          "id": "41d0357c-09ec-43c5-98b0-e6068ca9599e",
+          "user_id": "f4b404ab-b27b-464a-bd42-055c12c4e8f7",
+          "task_description": "Frontend Redesign",
+          "hourly_rate": 55.0,
+          "total_hours": 10.0,
+          "gross_amount": 550.0,
+          "adjustments_total": 0.0,
+          "net_amount": 550.0,
+          "remitted_amount": 0.0,
+          "unremitted_amount": 550.0,
+          "time_segments": [
+            {
+              "id": "bdcc8108-3f59-4c44-9d0b-876e93d32a4b",
+              "hours": 6.0,
+              "description": "Component refactor",
+              "is_active": true,
+              "recorded_at": "2026-02-10T09:00:00"
+            },
+            {
+              "id": "921de898-e21c-465d-b4dd-5532f780e302",
+              "hours": 4.0,
+              "description": "Responsive layout",
+              "is_active": true,
+              "recorded_at": "2026-02-12T09:00:00"
+            }
+          ],
+          "adjustments": []
+        },
+        {
+          "id": "18c8e1e0-b2a7-44a9-b264-f691f90d9dfb",
+          "user_id": "f4b404ab-b27b-464a-bd42-055c12c4e8f7",
+          "task_description": "Testing Suite",
+          "hourly_rate": 45.0,
+          "total_hours": 5.0,
+          "gross_amount": 225.0,
+          "adjustments_total": 0.0,
+          "net_amount": 225.0,
+          "remitted_amount": 0.0,
+          "unremitted_amount": 225.0,
+          "time_segments": [
+            {
+              "id": "1aa269ea-67ab-4077-90f2-040ba86334d3",
+              "hours": 3.0,
+              "description": "Unit tests",
+              "is_active": true,
+              "recorded_at": "2026-02-18T09:00:00"
+            },
+            {
+              "id": "a5efd047-b54d-42be-b09d-5d3cf3631594",
+              "hours": 2.0,
+              "description": "Integration tests",
+              "is_active": true,
+              "recorded_at": "2026-02-19T09:00:00"
+            },
+            {
+              "id": "05ab23b9-cded-4a68-a1b7-72585963c39c",
+              "hours": 1.0,
+              "description": "E2E tests",
+              "is_active": false,
+              "recorded_at": "2026-02-20T09:00:00"
+            }
+          ],
+          "adjustments": []
+        }
+      ]
+    }
+  }
+}
