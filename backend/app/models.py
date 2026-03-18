@@ -111,3 +111,12 @@ class TokenPayload(SQLModel):
 class NewPassword(SQLModel):
     token: str
     new_password: str = Field(min_length=8, max_length=128)
+
+
+from app.api.routes.settlement.models import (  # noqa: F401
+    WorkLog,
+    TimeSegment,
+    Adjustment,
+    Remittance,
+    RemittanceLineItem,
+)
