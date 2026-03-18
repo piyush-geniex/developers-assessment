@@ -1,7 +1,51 @@
 import uuid
+from datetime import datetime
 
 from pydantic import EmailStr
 from sqlmodel import Field, Relationship, SQLModel
+
+
+# --- Task / WorkLog / TimeEntry (worklog payment domain) ---
+
+
+class Task(SQLModel, table=True):
+    __tablename__ = "task"
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    name: str = Field(max_length=255)
+
+
+class WorkLog(SQLModel, table=True):
+    __tablename__ = "worklog"
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    task_id: uuid.UUID = Field(foreign_key="task.id", index=True)
+    user_id: uuid.UUID = Field(foreign_key="user.id", index=True)
+    status: str = Field(max_length=32, default="pending", index=True)  # pending | paid
+    created_at: datetime = Field(default_factory=datetime.utcnow, index=True)
+
+
+class TimeEntry(SQLModel, table=True):
+    __tablename__ = "time_entry"
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    worklog_id: uuid.UUID = Field(foreign_key="worklog.id", index=True)
+    hours: float = Field(ge=0)
+    rate: float = Field(ge=0)
+    description: str | None = Field(default=None, max_length=512)
+    logged_at: datetime = Field(default_factory=datetime.utcnow, index=True)
+
+
+class PaymentBatch(SQLModel, table=True):
+    __tablename__ = "payment_batch"
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    total_amount: float = Field(ge=0)
+    status: str = Field(max_length=32, default="pending", index=True)  # pending | completed
+    created_at: datetime = Field(default_factory=datetime.utcnow, index=True)
+
+
+class PaymentBatchWorklog(SQLModel, table=True):
+    __tablename__ = "payment_batch_worklog"
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    payment_batch_id: uuid.UUID = Field(foreign_key="payment_batch.id", index=True)
+    worklog_id: uuid.UUID = Field(foreign_key="worklog.id", index=True)
 
 
 # Shared properties

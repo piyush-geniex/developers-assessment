@@ -22,7 +22,8 @@ from app.utils import (
 class AuthService:
     @staticmethod
     def login_access_token(
-        session: Session, form_data: OAuth2PasswordRequestForm
+        session: Session,
+        form_data: OAuth2PasswordRequestForm | Any,  # Any: SimpleNamespace from async login route
     ) -> Token:
         """
         OAuth2 compatible token login, get an access token for future requests
