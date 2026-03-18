@@ -4,6 +4,9 @@ from pydantic import EmailStr
 from sqlmodel import Field, Relationship, SQLModel
 
 
+from app.payments.models import Record
+
+
 # Shared properties
 class UserBase(SQLModel):
     email: EmailStr = Field(unique=True, index=True, max_length=255)
