@@ -21,5 +21,6 @@ def test_email(email_to: EmailStr) -> Message:
 
 
 @router.get("/health-check/")
-def health_check() -> bool:
-    return UtilsService.health_check()
+async def health_check() -> dict:
+    """Simple health check; no DB or auth. Async to avoid threadpool in container."""
+    return {"status": "ok"}

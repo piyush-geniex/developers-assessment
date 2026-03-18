@@ -19,8 +19,6 @@ class UtilsService:
         return Message(message="Test email sent")
 
     @staticmethod
-    def health_check() -> bool:
-        """
-        Health check endpoint.
-        """
-        return True
+    def health_check() -> dict:
+        """Health check; no dependencies."""
+        return {"status": "ok"}

@@ -1,14 +1,17 @@
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlmodel import Session
 
 from app.api.deps import (
     CurrentUser,
     SessionDep,
     get_current_active_superuser,
+    get_user_from_token,
 )
 from app.api.routes.users.service import UserService
+from app.core.db import engine
 from app.models import (
     Message,
     UpdatePassword,
@@ -66,11 +69,18 @@ def update_password_me(
 
 
 @router.get("/me", response_model=UserPublic)
-def read_user_me(current_user: CurrentUser) -> Any:
+async def read_user_me(request: Request) -> Any:
     """
-    Get current user.
+    Get current user. Reads token from header and uses in-route session (no Depends)
+    to avoid threadpool in constrained containers.
     """
-    return UserService.get_user_me(current_user)
+    auth = request.headers.get("Authorization")
+    if not auth or not auth.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    token = auth[7:].strip()
+    with Session(engine) as session:
+        user = get_user_from_token(session, token)
+        return UserService.get_user_me(user)
 
 
 @router.delete("/me", response_model=Message)
