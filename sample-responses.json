@@ -1,0 +1,51 @@
+{
+  "GET /api/v1/worklogs/": {
+    "description": "List worklogs with amount and remittance status",
+    "example": {
+      "data": [
+        {
+          "id": "550e8400-e29b-41d4-a716-446655440000",
+          "task_name": "Task Alpha",
+          "owner_id": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+          "amount": 225.0,
+          "remittance_status": "UNREMITTED",
+          "created_at": "2025-02-27T12:00:00.000000"
+        }
+      ],
+      "count": 1
+    }
+  },
+  "GET /api/v1/worklogs/{worklog_id}": {
+    "description": "Single worklog with time entries",
+    "example": {
+      "worklog": {
+        "id": "550e8400-e29b-41d4-a716-446655440000",
+        "task_name": "Task Alpha",
+        "owner_id": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+        "created_at": "2025-02-27T12:00:00.000000",
+        "updated_at": "2025-02-27T12:00:00.000000",
+        "remittance_id": null
+      },
+      "entries": [
+        {
+          "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+          "worklog_id": "550e8400-e29b-41d4-a716-446655440000",
+          "hours": 2.5,
+          "rate": 50.0,
+          "entry_date": "2025-02-17",
+          "created_at": "2025-02-27T12:00:00.000000"
+        }
+      ]
+    }
+  },
+  "POST /api/v1/payments/confirm": {
+    "description": "Create remittances for selected worklogs",
+    "request_example": {
+      "worklog_ids": ["550e8400-e29b-41d4-a716-446655440000"]
+    },
+    "response_example": {
+      "remittance_ids": ["a1b2c3d4-e5f6-7890-abcd-ef1234567890"],
+      "message": "Created 1 remittance(s)"
+    }
+  }
+}
