@@ -17,6 +17,7 @@ type DatePickerProps = {
   placeholder?: string
   ariaLabel?: string
   disabled?: React.ComponentProps<typeof Calendar>["disabled"]
+  id?: string
 }
 
 function toDate(value: string): Date | undefined {
@@ -39,6 +40,7 @@ export function DatePicker({
   placeholder = "Pick a date",
   ariaLabel,
   disabled,
+  id,
 }: DatePickerProps) {
   const date = React.useMemo(() => toDate(value), [value])
 
@@ -46,6 +48,7 @@ export function DatePicker({
     <Popover>
       <PopoverTrigger asChild>
         <Button
+          id={id}
           variant="outline"
           data-empty={!date}
           aria-label={ariaLabel}
