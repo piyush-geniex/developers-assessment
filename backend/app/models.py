@@ -1,4 +1,6 @@
 import uuid
+from datetime import datetime
+from enum import Enum
 
 from pydantic import EmailStr
 from sqlmodel import Field, Relationship, SQLModel
@@ -111,3 +113,60 @@ class TokenPayload(SQLModel):
 class NewPassword(SQLModel):
     token: str
     new_password: str = Field(min_length=8, max_length=128)
+
+
+# WorkLog Settlement System Models
+
+class RemittanceStatus(str, Enum):
+    PENDING = "PENDING"
+    PAID = "PAID"
+    FAILED = "FAILED"
+    CANCELLED = "CANCELLED"
+
+
+class WorkLog(SQLModel, table=True):
+    id: int = Field(primary_key=True)
+    usr_id: uuid.UUID = Field(foreign_key="user.id", nullable=False, index=True)
+    ttl_hrs: float = Field(default=0.0)
+    created_at: datetime = Field(default_factory=datetime.utcnow, index=True)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+class TimeSegment(SQLModel, table=True):
+    __tablename__ = "time_segment"
+
+    id: int = Field(primary_key=True)
+    wl_id: int = Field(foreign_key="worklog.id", nullable=False, index=True)
+    hrs: float = Field()
+    rt: float = Field(default=50.0)
+    created_at: datetime = Field(default_factory=datetime.utcnow, index=True)
+    rmvd: bool = Field(default=False, index=True)
+
+
+class Adjustment(SQLModel, table=True):
+    id: int = Field(primary_key=True)
+    wl_id: int = Field(foreign_key="worklog.id", nullable=False, index=True)
+    amt: float = Field()
+    rsn: str = Field(max_length=500)
+    created_at: datetime = Field(default_factory=datetime.utcnow, index=True)
+
+
+class RemittanceWorkLog(SQLModel, table=True):
+    __tablename__ = "remittance_worklog"
+
+    id: int = Field(primary_key=True)
+    rmt_id: int = Field(foreign_key="remittance.id", nullable=False, index=True)
+    wl_id: int = Field(foreign_key="worklog.id", nullable=False, index=True)
+    amt: float = Field()
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+class Remittance(SQLModel, table=True):
+    id: int = Field(primary_key=True)
+    usr_id: uuid.UUID = Field(foreign_key="user.id", nullable=False, index=True)
+    ttl_amt: float = Field()
+    sts: str = Field(max_length=50, index=True)
+    prd_start: datetime = Field(index=True)
+    prd_end: datetime = Field(index=True)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    paid_at: datetime | None = Field(default=None)

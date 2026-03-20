@@ -1,0 +1,101 @@
+{
+  "endpoints": {
+    "generate-remittances-for-all-users": {
+      "method": "POST",
+      "path": "/api/v1/generate-remittances-for-all-users",
+      "description": "Generates remittances for all users based on eligible work. Groups worklogs by user, calculates outstanding amounts, and creates Remittance records.",
+      "response": {
+        "data": [],
+        "count": 0,
+        "ttl_amt": 0.0
+      },
+      "response_schema": {
+        "data": "array of RemittanceResponse objects",
+        "count": "total number of remittances created",
+        "ttl_amt": "total amount across all remittances"
+      },
+      "notes": "Empty response shown when no outstanding worklogs exist. When worklogs with outstanding amounts exist, creates Remittance records with PENDING status."
+    },
+    "list-all-worklogs": {
+      "method": "GET",
+      "path": "/api/v1/list-all-worklogs",
+      "description": "Lists all worklogs with computed amounts and remittance status",
+      "query_parameters": {
+        "remittanceStatus": {
+          "type": "enum",
+          "values": ["REMITTED", "UNREMITTED"],
+          "description": "Optional filter by remittance status"
+        }
+      },
+      "response_no_filter": {
+        "data": [
+          {
+            "id": 1,
+            "usr_id": "2ebdd4d6-4c43-4767-b0ab-6e9250577be9",
+            "ttl_hrs": 5.0,
+            "amt": 0.0,
+            "rmt_sts": "REMITTED",
+            "created_at": "2026-03-05T22:06:19.017270",
+            "updated_at": "2026-03-05T22:06:19.017303"
+          },
+          {
+            "id": 2,
+            "usr_id": "2ebdd4d6-4c43-4767-b0ab-6e9250577be9",
+            "ttl_hrs": 5.0,
+            "amt": 245.0,
+            "rmt_sts": "REMITTED",
+            "created_at": "2026-03-05T22:08:15.218115",
+            "updated_at": "2026-03-05T22:08:15.218161"
+          }
+        ],
+        "count": 2
+      },
+      "response_remitted_filter": {
+        "data": [
+          {
+            "id": 1,
+            "usr_id": "2ebdd4d6-4c43-4767-b0ab-6e9250577be9",
+            "ttl_hrs": 5.0,
+            "amt": 0.0,
+            "rmt_sts": "REMITTED",
+            "created_at": "2026-03-05T22:06:19.017270",
+            "updated_at": "2026-03-05T22:06:19.017303"
+          },
+          {
+            "id": 2,
+            "usr_id": "2ebdd4d6-4c43-4767-b0ab-6e9250577be9",
+            "ttl_hrs": 5.0,
+            "amt": 245.0,
+            "rmt_sts": "REMITTED",
+            "created_at": "2026-03-05T22:08:15.218115",
+            "updated_at": "2026-03-05T22:08:15.218161"
+          }
+        ],
+        "count": 2
+      },
+      "response_unremitted_filter": {
+        "data": [],
+        "count": 0
+      },
+      "response_schema": {
+        "id": "worklog unique identifier",
+        "usr_id": "user UUID",
+        "ttl_hrs": "total hours reported",
+        "amt": "computed amount (sum of time segments - adjustments - remitted amounts)",
+        "rmt_sts": "REMITTED if outstanding amount is zero, UNREMITTED otherwise",
+        "created_at": "ISO 8601 timestamp",
+        "updated_at": "ISO 8601 timestamp"
+      }
+    }
+  },
+  "financial_correctness": {
+    "description": "System correctly handles retroactive data changes",
+    "example_flow": {
+      "step_1": "WorkLog created with 5 hours at $50/hr = $250",
+      "step_2": "Remittance generated with $250 (status: PENDING)",
+      "step_3": "Adjustment added: -$5 deduction",
+      "step_4": "Outstanding delta recalculated as $245",
+      "step_5": "Next remittance generation includes the adjustment retroactively"
+    }
+  }
+}
