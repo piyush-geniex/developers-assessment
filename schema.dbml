@@ -1,0 +1,41 @@
+Table user {
+  id uuid [pk]
+  email varchar
+  full_name varchar
+  is_active boolean
+  is_superuser boolean
+  hashed_password varchar
+}
+
+Table worklog {
+  id uuid [pk]
+  user_id uuid [ref: > user.id]
+  title varchar
+  description text
+  created_at timestamp
+}
+
+Table timesegment {
+  id uuid [pk]
+  worklog_id uuid [ref: > worklog.id]
+  amount_cents integer
+  notes text
+  created_at timestamp
+}
+
+Table remittance {
+  id uuid [pk]
+  user_id uuid [ref: > user.id]
+  period_start timestamp
+  period_end timestamp
+  amount_cents integer
+  status varchar
+  created_at timestamp
+}
+
+Table remittanceline {
+  id uuid [pk]
+  remittance_id uuid [ref: > remittance.id]
+  timesegment_id uuid [ref: > timesegment.id]
+  amount_cents integer
+}
