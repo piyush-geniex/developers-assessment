@@ -10,6 +10,7 @@ import ReactDOM from "react-dom/client"
 import { ApiError, OpenAPI } from "./client"
 import { ThemeProvider } from "./components/theme-provider"
 import { Toaster } from "./components/ui/sonner"
+import { PaymentProvider } from "./context/PaymentContext"
 import "./index.css"
 import { routeTree } from "./routeTree.gen"
 
@@ -44,8 +45,10 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-        <Toaster richColors closeButton />
+        <PaymentProvider>
+          <RouterProvider router={router} />
+          <Toaster richColors closeButton />
+        </PaymentProvider>
       </QueryClientProvider>
     </ThemeProvider>
   </StrictMode>,
