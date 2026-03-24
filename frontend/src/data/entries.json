@@ -1,0 +1,21 @@
+[
+  { "id": "te-001", "worklogId": "wl-001", "description": "Initial wireframes", "hours": 4, "date": "2026-03-01T09:00:00.000Z" },
+  { "id": "te-002", "worklogId": "wl-001", "description": "Homepage mockup", "hours": 6, "date": "2026-03-02T10:30:00.000Z" },
+  { "id": "te-003", "worklogId": "wl-001", "description": "Responsive design", "hours": 5, "date": "2026-03-03T14:00:00.000Z" },
+  { "id": "te-004", "worklogId": "wl-002", "description": "REST endpoints setup", "hours": 3, "date": "2026-03-02T08:00:00.000Z" },
+  { "id": "te-005", "worklogId": "wl-002", "description": "OAuth integration", "hours": 4, "date": "2026-03-03T11:00:00.000Z" },
+  { "id": "te-006", "worklogId": "wl-002", "description": "Error handling", "hours": 2, "date": "2026-03-04T15:30:00.000Z" },
+  { "id": "te-007", "worklogId": "wl-003", "description": "Schema analysis", "hours": 3, "date": "2026-03-03T09:00:00.000Z" },
+  { "id": "te-008", "worklogId": "wl-003", "description": "Data migration scripts", "hours": 6, "date": "2026-03-04T10:00:00.000Z" },
+  { "id": "te-009", "worklogId": "wl-003", "description": "Testing & validation", "hours": 4, "date": "2026-03-05T13:00:00.000Z" },
+  { "id": "te-010", "worklogId": "wl-004", "description": "Screen designs", "hours": 5, "date": "2026-03-05T09:00:00.000Z" },
+  { "id": "te-011", "worklogId": "wl-004", "description": "Component library", "hours": 7, "date": "2026-03-06T11:00:00.000Z" },
+  { "id": "te-012", "worklogId": "wl-005", "description": "Vulnerability scan", "hours": 3, "date": "2026-03-06T08:00:00.000Z" },
+  { "id": "te-013", "worklogId": "wl-005", "description": "Penetration testing", "hours": 5, "date": "2026-03-07T10:00:00.000Z" },
+  { "id": "te-014", "worklogId": "wl-006", "description": "Code profiling", "hours": 4, "date": "2026-03-08T09:00:00.000Z" },
+  { "id": "te-015", "worklogId": "wl-006", "description": "Caching implementation", "hours": 5, "date": "2026-03-09T14:00:00.000Z" },
+  { "id": "te-016", "worklogId": "wl-007", "description": "API docs review", "hours": 3, "date": "2026-03-10T10:00:00.000Z" },
+  { "id": "te-017", "worklogId": "wl-007", "description": "User guide updates", "hours": 4, "date": "2026-03-11T15:00:00.000Z" },
+  { "id": "te-018", "worklogId": "wl-008", "description": "Issue triage", "hours": 2, "date": "2026-03-12T08:00:00.000Z" },
+  { "id": "te-019", "worklogId": "wl-008", "description": "Hotfix deployment", "hours": 4, "date": "2026-03-13T11:00:00.000Z" }
+]
