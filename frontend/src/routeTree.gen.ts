@@ -16,8 +16,12 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as LayoutRouteImport } from './routes/_layout'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
+import { Route as LayoutPaymentsRouteImport } from './routes/_layout/payments'
 import { Route as LayoutItemsRouteImport } from './routes/_layout/items'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
+import { Route as LayoutPaymentsIndexRouteImport } from './routes/_layout/payments/index'
+import { Route as LayoutPaymentsReviewRouteImport } from './routes/_layout/payments/review'
+import { Route as LayoutPaymentsWorklogIdRouteImport } from './routes/_layout/payments/$worklogId'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -53,6 +57,11 @@ const LayoutSettingsRoute = LayoutSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutPaymentsRoute = LayoutPaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutItemsRoute = LayoutItemsRouteImport.update({
   id: '/items',
   path: '/items',
@@ -63,6 +72,21 @@ const LayoutAdminRoute = LayoutAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutPaymentsIndexRoute = LayoutPaymentsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LayoutPaymentsRoute,
+} as any)
+const LayoutPaymentsReviewRoute = LayoutPaymentsReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
+  getParentRoute: () => LayoutPaymentsRoute,
+} as any)
+const LayoutPaymentsWorklogIdRoute = LayoutPaymentsWorklogIdRouteImport.update({
+  id: '/$worklogId',
+  path: '/$worklogId',
+  getParentRoute: () => LayoutPaymentsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
@@ -71,8 +95,12 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
   '/items': typeof LayoutItemsRoute
+  '/payments': typeof LayoutPaymentsRouteWithChildren
   '/settings': typeof LayoutSettingsRoute
   '/': typeof LayoutIndexRoute
+  '/payments/$worklogId': typeof LayoutPaymentsWorklogIdRoute
+  '/payments/review': typeof LayoutPaymentsReviewRoute
+  '/payments/': typeof LayoutPaymentsIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -83,6 +111,9 @@ export interface FileRoutesByTo {
   '/items': typeof LayoutItemsRoute
   '/settings': typeof LayoutSettingsRoute
   '/': typeof LayoutIndexRoute
+  '/payments/$worklogId': typeof LayoutPaymentsWorklogIdRoute
+  '/payments/review': typeof LayoutPaymentsReviewRoute
+  '/payments': typeof LayoutPaymentsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -93,8 +124,12 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/_layout/admin': typeof LayoutAdminRoute
   '/_layout/items': typeof LayoutItemsRoute
+  '/_layout/payments': typeof LayoutPaymentsRouteWithChildren
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/': typeof LayoutIndexRoute
+  '/_layout/payments/$worklogId': typeof LayoutPaymentsWorklogIdRoute
+  '/_layout/payments/review': typeof LayoutPaymentsReviewRoute
+  '/_layout/payments/': typeof LayoutPaymentsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -105,8 +140,12 @@ export interface FileRouteTypes {
     | '/signup'
     | '/admin'
     | '/items'
+    | '/payments'
     | '/settings'
     | '/'
+    | '/payments/$worklogId'
+    | '/payments/review'
+    | '/payments/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -117,6 +156,9 @@ export interface FileRouteTypes {
     | '/items'
     | '/settings'
     | '/'
+    | '/payments/$worklogId'
+    | '/payments/review'
+    | '/payments'
   id:
     | '__root__'
     | '/_layout'
@@ -126,8 +168,12 @@ export interface FileRouteTypes {
     | '/signup'
     | '/_layout/admin'
     | '/_layout/items'
+    | '/_layout/payments'
     | '/_layout/settings'
     | '/_layout/'
+    | '/_layout/payments/$worklogId'
+    | '/_layout/payments/review'
+    | '/_layout/payments/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -189,6 +235,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutSettingsRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/payments': {
+      id: '/_layout/payments'
+      path: '/payments'
+      fullPath: '/payments'
+      preLoaderRoute: typeof LayoutPaymentsRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/items': {
       id: '/_layout/items'
       path: '/items'
@@ -203,12 +256,50 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAdminRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/payments/': {
+      id: '/_layout/payments/'
+      path: '/'
+      fullPath: '/payments/'
+      preLoaderRoute: typeof LayoutPaymentsIndexRouteImport
+      parentRoute: typeof LayoutPaymentsRoute
+    }
+    '/_layout/payments/review': {
+      id: '/_layout/payments/review'
+      path: '/review'
+      fullPath: '/payments/review'
+      preLoaderRoute: typeof LayoutPaymentsReviewRouteImport
+      parentRoute: typeof LayoutPaymentsRoute
+    }
+    '/_layout/payments/$worklogId': {
+      id: '/_layout/payments/$worklogId'
+      path: '/$worklogId'
+      fullPath: '/payments/$worklogId'
+      preLoaderRoute: typeof LayoutPaymentsWorklogIdRouteImport
+      parentRoute: typeof LayoutPaymentsRoute
+    }
   }
 }
+
+interface LayoutPaymentsRouteChildren {
+  LayoutPaymentsWorklogIdRoute: typeof LayoutPaymentsWorklogIdRoute
+  LayoutPaymentsReviewRoute: typeof LayoutPaymentsReviewRoute
+  LayoutPaymentsIndexRoute: typeof LayoutPaymentsIndexRoute
+}
+
+const LayoutPaymentsRouteChildren: LayoutPaymentsRouteChildren = {
+  LayoutPaymentsWorklogIdRoute: LayoutPaymentsWorklogIdRoute,
+  LayoutPaymentsReviewRoute: LayoutPaymentsReviewRoute,
+  LayoutPaymentsIndexRoute: LayoutPaymentsIndexRoute,
+}
+
+const LayoutPaymentsRouteWithChildren = LayoutPaymentsRoute._addFileChildren(
+  LayoutPaymentsRouteChildren,
+)
 
 interface LayoutRouteChildren {
   LayoutAdminRoute: typeof LayoutAdminRoute
   LayoutItemsRoute: typeof LayoutItemsRoute
+  LayoutPaymentsRoute: typeof LayoutPaymentsRouteWithChildren
   LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
 }
@@ -216,6 +307,7 @@ interface LayoutRouteChildren {
 const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAdminRoute: LayoutAdminRoute,
   LayoutItemsRoute: LayoutItemsRoute,
+  LayoutPaymentsRoute: LayoutPaymentsRouteWithChildren,
   LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutIndexRoute: LayoutIndexRoute,
 }
