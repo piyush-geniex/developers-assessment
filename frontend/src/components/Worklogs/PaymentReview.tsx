@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, X } from "lucide-react"
+import { ChevronDown, ChevronRight, UserX, X } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -25,23 +25,57 @@ export function PaymentReview({
   onClose,
   onConfirm,
 }: Props) {
-  const [excluded, setExcluded] = useState<Set<string>>(new Set())
-  const [expanded, setExpanded] = useState<Set<string>>(new Set())
+  const [excludedWorklogs, setExcludedWorklogs] = useState<Set<string>>(
+    new Set(),
+  )
+  const [excludedFreelancers, setExcludedFreelancers] = useState<Set<string>>(
+    new Set(),
+  )
+  // tracks which worklog rows are expanded to show time entries
+  const [expandedWorklogs, setExpandedWorklogs] = useState<Set<string>>(
+    new Set(),
+  )
+  // tracks which freelancer sections are expanded
+  const [expandedFreelancers, setExpandedFreelancers] = useState<Set<string>>(
+    new Set(),
+  )
 
-  const activeIds = selectedIds.filter((id) => !excluded.has(id))
+  const activeIds = selectedIds.filter(
+    (id) =>
+      !excludedWorklogs.has(id) &&
+      !excludedFreelancers.has(
+        worklogs.find((w) => w.id === id)?.freelancerId ?? "",
+      ),
+  )
   const summaries = paymentSummaries(activeIds)
   const grandTotal = summaries.reduce((s, x) => s + x.totalAmount, 0)
 
-  function toggleExclude(id: string) {
-    setExcluded((prev) => {
+  function toggleExcludeWorklog(id: string) {
+    setExcludedWorklogs((prev) => {
       const n = new Set(prev)
       n.has(id) ? n.delete(id) : n.add(id)
       return n
     })
   }
 
-  function toggleExpand(id: string) {
-    setExpanded((prev) => {
+  function toggleExcludeFreelancer(fid: string) {
+    setExcludedFreelancers((prev) => {
+      const n = new Set(prev)
+      n.has(fid) ? n.delete(fid) : n.add(fid)
+      return n
+    })
+  }
+
+  function toggleExpandFreelancer(fid: string) {
+    setExpandedFreelancers((prev) => {
+      const n = new Set(prev)
+      n.has(fid) ? n.delete(fid) : n.add(fid)
+      return n
+    })
+  }
+
+  function toggleExpandWorklog(id: string) {
+    setExpandedWorklogs((prev) => {
       const n = new Set(prev)
       n.has(id) ? n.delete(id) : n.add(id)
       return n
@@ -49,16 +83,23 @@ export function PaymentReview({
   }
 
   function handleClose() {
-    setExcluded(new Set())
-    setExpanded(new Set())
+    setExcludedWorklogs(new Set())
+    setExcludedFreelancers(new Set())
+    setExpandedWorklogs(new Set())
+    setExpandedFreelancers(new Set())
     onClose()
   }
 
   function handleConfirm() {
-    setExcluded(new Set())
-    setExpanded(new Set())
+    setExcludedWorklogs(new Set())
+    setExcludedFreelancers(new Set())
+    setExpandedWorklogs(new Set())
+    setExpandedFreelancers(new Set())
     onConfirm()
   }
+
+  // all freelancer sections — including excluded ones — so admin can undo
+  const allSummaries = paymentSummaries(selectedIds)
 
   return (
     <>
@@ -85,7 +126,7 @@ export function PaymentReview({
           <div>
             <h2 className="text-lg font-semibold">Review Payment Batch</h2>
             <p className="text-sm text-muted-foreground mt-0.5">
-              Exclude individual worklogs before confirming.
+              Exclude worklogs or entire freelancers before confirming.
             </p>
           </div>
           <Button
@@ -101,93 +142,221 @@ export function PaymentReview({
 
         {/* Scrollable body */}
         <div className="flex-1 overflow-y-auto px-6 py-5 flex flex-col gap-3">
-          {summaries.length === 0 ? (
+          {allSummaries.length === 0 ? (
             <p className="text-center text-muted-foreground py-8">
-              All worklogs excluded. Select at least one to proceed.
+              No worklogs selected.
             </p>
           ) : (
-            summaries.map((s) => {
-              const isExpanded = expanded.has(s.freelancerId)
-              const rows = worklogs.filter(
-                (w) => s.worklogIds.includes(w.id) && !excluded.has(w.id),
+            allSummaries.map((s) => {
+              const isFreelancerExcluded = excludedFreelancers.has(
+                s.freelancerId,
+              )
+              const isFreelancerExpanded = expandedFreelancers.has(
+                s.freelancerId,
               )
               const freelancer = getFreelancer(s.freelancerId)
+
+              // worklogs for this freelancer, respecting per-worklog exclusions
+              const freelancerWorklogs = worklogs.filter((w) =>
+                s.worklogIds.includes(w.id),
+              )
+              const includedRows = freelancerWorklogs.filter(
+                (w) => !excludedWorklogs.has(w.id),
+              )
+              const freelancerTotal = includedRows.reduce(
+                (sum, w) => sum + w.totalEarnings,
+                0,
+              )
+              const freelancerHours = includedRows.reduce(
+                (sum, w) => sum + w.totalHours,
+                0,
+              )
+
               return (
                 <div
                   key={s.freelancerId}
-                  className="border rounded-lg overflow-hidden"
+                  className={`border rounded-lg overflow-hidden transition-opacity ${
+                    isFreelancerExcluded ? "opacity-50" : ""
+                  }`}
                 >
-                  <button
-                    type="button"
-                    className="w-full flex items-center justify-between p-4 hover:bg-muted/50 transition-colors text-left"
-                    onClick={() => toggleExpand(s.freelancerId)}
-                    aria-expanded={isExpanded}
-                  >
-                    <div className="flex items-center gap-3">
-                      {isExpanded ? (
-                        <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                      ) : (
-                        <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                      )}
-                      <div>
-                        <div className="font-medium">{s.freelancerName}</div>
-                        <div className="text-xs text-muted-foreground">
-                          {freelancer?.email} · ${freelancer?.hourlyRate}/hr
+                  {/* Freelancer header row */}
+                  <div className="flex items-center bg-muted/30">
+                    <button
+                      type="button"
+                      className="flex-1 flex items-center justify-between p-4 hover:bg-muted/50 transition-colors text-left"
+                      onClick={() => toggleExpandFreelancer(s.freelancerId)}
+                      aria-expanded={isFreelancerExpanded}
+                    >
+                      <div className="flex items-center gap-3">
+                        {isFreelancerExpanded ? (
+                          <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                        ) : (
+                          <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                        )}
+                        <div>
+                          <div className="font-medium flex items-center gap-2">
+                            {s.freelancerName}
+                            {isFreelancerExcluded && (
+                              <span className="text-xs text-destructive font-normal">
+                                excluded
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            {freelancer?.email} · ${freelancer?.hourlyRate}/hr
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="font-semibold">
-                        ${s.totalAmount.toFixed(2)}
+                      <div className="text-right">
+                        <div
+                          className={`font-semibold ${isFreelancerExcluded ? "line-through text-muted-foreground" : ""}`}
+                        >
+                          ${freelancerTotal.toFixed(2)}
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          {freelancerHours}h · {includedRows.length} worklog
+                          {includedRows.length !== 1 ? "s" : ""}
+                        </div>
                       </div>
-                      <div className="text-xs text-muted-foreground">
-                        {s.totalHours}h · {rows.length} worklog
-                        {rows.length !== 1 ? "s" : ""}
-                      </div>
-                    </div>
-                  </button>
-                  {isExpanded && (
-                    <div className="border-t">
-                      <Table>
-                        <TableHeader>
-                          <TableRow className="hover:bg-transparent">
-                            <TableHead>Task</TableHead>
-                            <TableHead>Period</TableHead>
-                            <TableHead className="text-right">Hours</TableHead>
-                            <TableHead className="text-right">Amount</TableHead>
-                            <TableHead className="w-10" />
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {rows.map((w) => (
-                            <TableRow key={w.id}>
-                              <TableCell className="text-sm font-medium">
-                                {w.taskName}
-                              </TableCell>
-                              <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-                                {w.periodStart} → {w.periodEnd}
-                              </TableCell>
-                              <TableCell className="text-right text-sm">
-                                {w.totalHours}h
-                              </TableCell>
-                              <TableCell className="text-right text-sm font-medium">
-                                ${w.totalEarnings.toFixed(2)}
-                              </TableCell>
-                              <TableCell>
+                    </button>
+
+                    {/* Freelancer-level exclude toggle */}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={`h-8 w-8 p-0 mr-3 shrink-0 ${
+                        isFreelancerExcluded
+                          ? "text-destructive hover:text-foreground"
+                          : "text-muted-foreground hover:text-destructive"
+                      }`}
+                      onClick={() => toggleExcludeFreelancer(s.freelancerId)}
+                      aria-label={
+                        isFreelancerExcluded
+                          ? `Re-include ${s.freelancerName}`
+                          : `Exclude all worklogs for ${s.freelancerName}`
+                      }
+                    >
+                      <UserX className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+
+                  {/* Worklog rows */}
+                  {isFreelancerExpanded && (
+                    <div className="border-t divide-y">
+                      {freelancerWorklogs.map((w) => {
+                        const isWorklogExcluded =
+                          excludedWorklogs.has(w.id) || isFreelancerExcluded
+                        const isWorklogExpanded = expandedWorklogs.has(w.id)
+
+                        return (
+                          <div key={w.id}>
+                            {/* Worklog row */}
+                            <div
+                              className={`flex items-center transition-opacity ${
+                                isWorklogExcluded ? "opacity-40" : ""
+                              }`}
+                            >
+                              <button
+                                type="button"
+                                className="flex-1 flex items-center justify-between px-4 py-2.5 hover:bg-muted/30 transition-colors text-left text-sm"
+                                onClick={() => toggleExpandWorklog(w.id)}
+                                aria-expanded={isWorklogExpanded}
+                                disabled={isWorklogExcluded}
+                              >
+                                <div className="flex items-center gap-2">
+                                  {isWorklogExpanded ? (
+                                    <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+                                  ) : (
+                                    <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+                                  )}
+                                  <span className="font-medium">
+                                    {w.taskName}
+                                  </span>
+                                  <span className="text-xs text-muted-foreground">
+                                    {w.entries.length} entries
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                                  <span>{w.totalHours}h</span>
+                                  <span className="font-medium text-foreground">
+                                    ${w.totalEarnings.toFixed(2)}
+                                  </span>
+                                </div>
+                              </button>
+
+                              {/* Per-worklog exclude — only when freelancer is not excluded */}
+                              {!isFreelancerExcluded && (
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
-                                  onClick={() => toggleExclude(w.id)}
-                                  aria-label={`Exclude ${w.taskName}`}
+                                  className={`h-7 w-7 p-0 mr-3 shrink-0 ${
+                                    excludedWorklogs.has(w.id)
+                                      ? "text-destructive hover:text-foreground"
+                                      : "text-muted-foreground hover:text-destructive"
+                                  }`}
+                                  onClick={() => toggleExcludeWorklog(w.id)}
+                                  aria-label={
+                                    excludedWorklogs.has(w.id)
+                                      ? `Re-include ${w.taskName}`
+                                      : `Exclude ${w.taskName}`
+                                  }
                                 >
                                   <X className="h-3.5 w-3.5" />
                                 </Button>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
+                              )}
+                            </div>
+
+                            {/* Time entries — shown when worklog is expanded and not excluded */}
+                            {isWorklogExpanded && !isWorklogExcluded && (
+                              <div className="bg-muted/20 border-t">
+                                <Table>
+                                  <TableHeader>
+                                    <TableRow className="hover:bg-transparent">
+                                      <TableHead className="text-xs pl-10">
+                                        Date
+                                      </TableHead>
+                                      <TableHead className="text-xs">
+                                        Description
+                                      </TableHead>
+                                      <TableHead className="text-xs text-right">
+                                        Hours
+                                      </TableHead>
+                                      <TableHead className="text-xs text-right pr-4">
+                                        Amount
+                                      </TableHead>
+                                    </TableRow>
+                                  </TableHeader>
+                                  <TableBody>
+                                    {w.entries.map((e) => (
+                                      <TableRow
+                                        key={e.id}
+                                        className="hover:bg-muted/30"
+                                      >
+                                        <TableCell className="text-xs text-muted-foreground pl-10 py-2 whitespace-nowrap">
+                                          {e.date}
+                                        </TableCell>
+                                        <TableCell className="text-xs py-2">
+                                          {e.description}
+                                        </TableCell>
+                                        <TableCell className="text-xs text-right py-2 tabular-nums">
+                                          {e.hours}h
+                                        </TableCell>
+                                        <TableCell className="text-xs text-right py-2 tabular-nums font-medium pr-4">
+                                          $
+                                          {(
+                                            (freelancer?.hourlyRate ?? 0) *
+                                            e.hours
+                                          ).toFixed(2)}
+                                        </TableCell>
+                                      </TableRow>
+                                    ))}
+                                  </TableBody>
+                                </Table>
+                              </div>
+                            )}
+                          </div>
+                        )
+                      })}
                     </div>
                   )}
                 </div>
