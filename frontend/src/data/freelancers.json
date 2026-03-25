@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fr-001",
+    "name": "Sarah Chen",
+    "email": "sarah.chen@email.com",
+    "role": "Frontend Developer",
+    "hourly_rate": 85.00,
+    "avatar_url": null
+  },
+  {
+    "id": "fr-002",
+    "name": "Marcus Johnson",
+    "email": "marcus.johnson@email.com",
+    "role": "Backend Developer",
+    "hourly_rate": 95.00,
+    "avatar_url": null
+  },
+  {
+    "id": "fr-003",
+    "name": "Priya Sharma",
+    "email": "priya.sharma@email.com",
+    "role": "UI/UX Designer",
+    "hourly_rate": 80.00,
+    "avatar_url": null
+  },
+  {
+    "id": "fr-004",
+    "name": "David Kim",
+    "email": "david.kim@email.com",
+    "role": "DevOps Engineer",
+    "hourly_rate": 100.00,
+    "avatar_url": null
+  },
+  {
+    "id": "fr-005",
+    "name": "James O'Brien",
+    "email": "james.obrien@email.com",
+    "role": "Full Stack Developer",
+    "hourly_rate": 90.00,
+    "avatar_url": null
+  }
+]

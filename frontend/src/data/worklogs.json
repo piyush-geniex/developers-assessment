@@ -1,0 +1,122 @@
+[
+  {
+    "id": "wl-001",
+    "task": "Implement checkout flow",
+    "description": "Build the multi-step checkout with Stripe integration",
+    "project": "E-Commerce Platform",
+    "freelancer_id": "fr-001",
+    "status": "pending",
+    "period_start": "2026-03-01",
+    "period_end": "2026-03-15",
+    "created_at": "2026-03-01T09:00:00.000Z",
+    "updated_at": "2026-03-15T17:30:00.000Z"
+  },
+  {
+    "id": "wl-002",
+    "task": "REST API for inventory service",
+    "description": "Design and implement RESTful endpoints for inventory management",
+    "project": "E-Commerce Platform",
+    "freelancer_id": "fr-002",
+    "status": "approved",
+    "period_start": "2026-03-01",
+    "period_end": "2026-03-15",
+    "created_at": "2026-03-01T10:00:00.000Z",
+    "updated_at": "2026-03-15T16:00:00.000Z"
+  },
+  {
+    "id": "wl-003",
+    "task": "User dashboard redesign",
+    "description": "Redesign the user-facing dashboard with new components",
+    "project": "Client Portal",
+    "freelancer_id": "fr-003",
+    "status": "pending",
+    "period_start": "2026-03-01",
+    "period_end": "2026-03-15",
+    "created_at": "2026-03-01T08:00:00.000Z",
+    "updated_at": "2026-03-15T15:00:00.000Z"
+  },
+  {
+    "id": "wl-004",
+    "task": "Design system component library",
+    "description": "Build reusable component library following design system specs",
+    "project": "Client Portal",
+    "freelancer_id": "fr-005",
+    "status": "paid",
+    "period_start": "2026-02-15",
+    "period_end": "2026-02-28",
+    "created_at": "2026-02-15T09:00:00.000Z",
+    "updated_at": "2026-02-28T18:00:00.000Z"
+  },
+  {
+    "id": "wl-005",
+    "task": "Product listing page filters",
+    "description": "Implement advanced filtering and sorting for product listings",
+    "project": "E-Commerce Platform",
+    "freelancer_id": "fr-001",
+    "status": "pending",
+    "period_start": "2026-03-10",
+    "period_end": "2026-03-20",
+    "created_at": "2026-03-10T10:00:00.000Z",
+    "updated_at": "2026-03-20T14:00:00.000Z"
+  },
+  {
+    "id": "wl-006",
+    "task": "Push notification service",
+    "description": "Build push notification microservice with Firebase Cloud Messaging",
+    "project": "Mobile App",
+    "freelancer_id": "fr-004",
+    "status": "approved",
+    "period_start": "2026-03-05",
+    "period_end": "2026-03-18",
+    "created_at": "2026-03-05T09:00:00.000Z",
+    "updated_at": "2026-03-18T17:00:00.000Z"
+  },
+  {
+    "id": "wl-007",
+    "task": "Authentication middleware",
+    "description": "Implement JWT-based auth middleware with refresh tokens",
+    "project": "Client Portal",
+    "freelancer_id": "fr-003",
+    "status": "rejected",
+    "period_start": "2026-02-20",
+    "period_end": "2026-02-25",
+    "created_at": "2026-02-20T09:00:00.000Z",
+    "updated_at": "2026-02-25T16:00:00.000Z"
+  },
+  {
+    "id": "wl-008",
+    "task": "Database migration scripts",
+    "description": "Write and test migration scripts for PostgreSQL schema updates",
+    "project": "E-Commerce Platform",
+    "freelancer_id": "fr-002",
+    "status": "pending",
+    "period_start": "2026-03-15",
+    "period_end": "2026-03-22",
+    "created_at": "2026-03-15T09:00:00.000Z",
+    "updated_at": "2026-03-22T15:00:00.000Z"
+  },
+  {
+    "id": "wl-009",
+    "task": "CI/CD pipeline optimization",
+    "description": "Optimize build times and add parallel test execution",
+    "project": "DevOps Infrastructure",
+    "freelancer_id": "fr-004",
+    "status": "pending",
+    "period_start": "2026-03-10",
+    "period_end": "2026-03-20",
+    "created_at": "2026-03-10T08:00:00.000Z",
+    "updated_at": "2026-03-20T16:00:00.000Z"
+  },
+  {
+    "id": "wl-010",
+    "task": "Order tracking real-time updates",
+    "description": "Implement WebSocket-based real-time order status tracking",
+    "project": "E-Commerce Platform",
+    "freelancer_id": "fr-005",
+    "status": "approved",
+    "period_start": "2026-03-01",
+    "period_end": "2026-03-12",
+    "created_at": "2026-03-01T10:00:00.000Z",
+    "updated_at": "2026-03-12T17:00:00.000Z"
+  }
+]
