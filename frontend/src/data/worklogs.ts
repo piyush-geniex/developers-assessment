@@ -35,12 +35,22 @@ export interface PaymentSummary {
 }
 
 export const freelancers: Freelancer[] = [
-  { id: "f1", name: "Alice Johnson", email: "alice@example.com", hourlyRate: 85 },
+  {
+    id: "f1",
+    name: "Alice Johnson",
+    email: "alice@example.com",
+    hourlyRate: 85,
+  },
   { id: "f2", name: "Bob Martinez", email: "bob@example.com", hourlyRate: 70 },
   { id: "f3", name: "Carol Smith", email: "carol@example.com", hourlyRate: 95 },
   { id: "f4", name: "David Lee", email: "david@example.com", hourlyRate: 60 },
   { id: "f5", name: "Eva Chen", email: "eva@example.com", hourlyRate: 110 },
-  { id: "f6", name: "Frank Okafor", email: "frank@example.com", hourlyRate: 75 },
+  {
+    id: "f6",
+    name: "Frank Okafor",
+    email: "frank@example.com",
+    hourlyRate: 75,
+  },
   { id: "f7", name: "Grace Kim", email: "grace@example.com", hourlyRate: 90 },
   { id: "f8", name: "Henry Patel", email: "henry@example.com", hourlyRate: 65 },
 ]
@@ -82,16 +92,24 @@ const descriptions = [
 ]
 
 const statuses: Worklog["status"][] = [
-  "pending", "pending", "pending",
-  "in_progress", "in_progress",
-  "completed", "paid",
+  "pending",
+  "pending",
+  "pending",
+  "in_progress",
+  "in_progress",
+  "completed",
+  "paid",
 ]
 
 function pad(n: number) {
   return String(n).padStart(2, "0")
 }
 
-function makeEntries(worklogId: string, count: number, month: number): TimeEntry[] {
+function makeEntries(
+  worklogId: string,
+  count: number,
+  month: number,
+): TimeEntry[] {
   return Array.from({ length: count }, (_, i) => ({
     id: `${worklogId}-e${i + 1}`,
     worklogId,
@@ -109,8 +127,10 @@ function generate(): Worklog[] {
     const status = statuses[i % statuses.length]
     const month = (i % 6) + 1
     const entries = makeEntries(id, Math.floor(Math.random() * 4) + 2, month)
-    const totalHours = Math.round(entries.reduce((s, e) => s + e.hours, 0) * 2) / 2
-    const totalEarnings = Math.round(totalHours * freelancer.hourlyRate * 100) / 100
+    const totalHours =
+      Math.round(entries.reduce((s, e) => s + e.hours, 0) * 2) / 2
+    const totalEarnings =
+      Math.round(totalHours * freelancer.hourlyRate * 100) / 100
     return {
       id,
       taskName: `${taskName} #${i + 1}`,
