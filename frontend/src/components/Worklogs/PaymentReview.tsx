@@ -1,0 +1,147 @@
+import { useState } from "react"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
+import { ChevronDown, ChevronRight, X } from "lucide-react"
+import { paymentSummaries, worklogs, getFreelancer } from "@/data/worklogs"
+
+interface Props {
+  open: boolean
+  selectedIds: string[]
+  onClose: () => void
+  onConfirm: () => void
+}
+
+export function PaymentReview({ open, selectedIds, onClose, onConfirm }: Props) {
+  const [excluded, setExcluded] = useState<Set<string>>(new Set())
+  const [expanded, setExpanded] = useState<Set<string>>(new Set())
+
+  const activeIds = selectedIds.filter((id) => !excluded.has(id))
+  const summaries = paymentSummaries(activeIds)
+  const grandTotal = summaries.reduce((s, x) => s + x.totalAmount, 0)
+
+  function toggleExclude(id: string) {
+    setExcluded((prev) => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n })
+  }
+
+  function toggleExpand(id: string) {
+    setExpanded((prev) => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n })
+  }
+
+  function handleClose() {
+    setExcluded(new Set())
+    setExpanded(new Set())
+    onClose()
+  }
+
+  function handleConfirm() {
+    setExcluded(new Set())
+    setExpanded(new Set())
+    onConfirm()
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && handleClose()}>
+      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Review Payment Batch</DialogTitle>
+          <p className="text-sm text-muted-foreground">Exclude individual worklogs before confirming.</p>
+        </DialogHeader>
+
+        {summaries.length === 0 ? (
+          <p className="text-center text-muted-foreground py-8">All worklogs excluded. Select at least one to proceed.</p>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {summaries.map((s) => {
+              const isExpanded = expanded.has(s.freelancerId)
+              const rows = worklogs.filter((w) => s.worklogIds.includes(w.id) && !excluded.has(w.id))
+              const freelancer = getFreelancer(s.freelancerId)
+              return (
+                <div key={s.freelancerId} className="border rounded-lg overflow-hidden">
+                  <button
+                    className="w-full flex items-center justify-between p-4 hover:bg-muted/50 transition-colors text-left"
+                    onClick={() => toggleExpand(s.freelancerId)}
+                    aria-expanded={isExpanded}
+                  >
+                    <div className="flex items-center gap-3">
+                      {isExpanded ? <ChevronDown className="h-4 w-4 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground" />}
+                      <div>
+                        <div className="font-medium">{s.freelancerName}</div>
+                        <div className="text-xs text-muted-foreground">{freelancer?.email} · ${freelancer?.hourlyRate}/hr</div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-semibold">${s.totalAmount.toFixed(2)}</div>
+                      <div className="text-xs text-muted-foreground">{s.totalHours}h · {rows.length} worklog{rows.length !== 1 ? "s" : ""}</div>
+                    </div>
+                  </button>
+                  {isExpanded && (
+                    <div className="border-t">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="hover:bg-transparent">
+                            <TableHead>Task</TableHead>
+                            <TableHead>Period</TableHead>
+                            <TableHead className="text-right">Hours</TableHead>
+                            <TableHead className="text-right">Amount</TableHead>
+                            <TableHead className="w-10" />
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {rows.map((w) => (
+                            <TableRow key={w.id}>
+                              <TableCell className="text-sm font-medium">{w.taskName}</TableCell>
+                              <TableCell className="text-xs text-muted-foreground whitespace-nowrap">{w.periodStart} → {w.periodEnd}</TableCell>
+                              <TableCell className="text-right text-sm">{w.totalHours}h</TableCell>
+                              <TableCell className="text-right text-sm font-medium">${w.totalEarnings.toFixed(2)}</TableCell>
+                              <TableCell>
+                                <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive" onClick={() => toggleExclude(w.id)} aria-label={`Exclude ${w.taskName}`}>
+                                  <X className="h-3.5 w-3.5" />
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        <Separator />
+
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-muted-foreground">{activeIds.length} worklog{activeIds.length !== 1 ? "s" : ""} · {summaries.length} freelancer{summaries.length !== 1 ? "s" : ""}</span>
+          <div>
+            <span className="text-muted-foreground mr-2">Total payout:</span>
+            <span className="text-lg font-bold">${grandTotal.toFixed(2)}</span>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={handleClose}>Cancel</Button>
+          <Button onClick={handleConfirm} disabled={summaries.length === 0}>
+            Confirm Payment · ${grandTotal.toFixed(2)}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
