@@ -1,61 +1,69 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, Link } from "@tanstack/react-router"
 
-import ChangePassword from "@/components/UserSettings/ChangePassword"
-import DeleteAccount from "@/components/UserSettings/DeleteAccount"
-import UserInformation from "@/components/UserSettings/UserInformation"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import useAuth from "@/hooks/useAuth"
-
-const tabsConfig = [
-  { value: "my-profile", title: "My profile", component: UserInformation },
-  { value: "password", title: "Password", component: ChangePassword },
-  { value: "danger-zone", title: "Danger zone", component: DeleteAccount },
-]
+import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import { clearPaymentBatchDraft, loadPaymentBatchDraft } from "@/mock/paymentBatchStore"
 
 export const Route = createFileRoute("/_layout/settings")({
   component: UserSettings,
   head: () => ({
     meta: [
       {
-        title: "Settings - FastAPI Cloud",
+        title: "Settings - Worklog Payments",
       },
     ],
   }),
 })
 
 function UserSettings() {
-  const { user: currentUser } = useAuth()
-  const finalTabs = currentUser?.is_superuser
-    ? tabsConfig.slice(0, 3)
-    : tabsConfig
-
-  if (!currentUser) {
-    return null
-  }
+  const draft = loadPaymentBatchDraft()
 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">User Settings</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
         <p className="text-muted-foreground">
-          Manage your account settings and preferences
+          This assessment runs with mock data and does not connect to the backend.
         </p>
       </div>
 
-      <Tabs defaultValue="my-profile">
-        <TabsList>
-          {finalTabs.map((tab) => (
-            <TabsTrigger key={tab.value} value={tab.value}>
-              {tab.title}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {finalTabs.map((tab) => (
-          <TabsContent key={tab.value} value={tab.value}>
-            <tab.component />
-          </TabsContent>
-        ))}
-      </Tabs>
+      <Card className="p-4">
+        <div className="flex flex-col gap-2 text-sm">
+          <div>
+            Selected worklogs: <span className="font-medium">{draft.selected_worklog_ids.length}</span>
+          </div>
+          <div>
+            Excluded worklogs: <span className="font-medium">{draft.excluded_worklog_ids.length}</span>
+          </div>
+          <div>
+            Excluded freelancers: <span className="font-medium">{draft.excluded_freelancer_ids.length}</span>
+          </div>
+          <div>
+            Excluded time entries: <span className="font-medium">{draft.excluded_time_entry_ids.length}</span>
+          </div>
+          <div className="font-mono text-xs text-muted-foreground">
+            Date range: {draft.date_start ?? "-"} → {draft.date_end ?? "-"}
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link to="/worklogs" aria-label="Go to worklogs">
+            <Button variant="secondary">Worklogs</Button>
+          </Link>
+          <Link to="/payments" aria-label="Go to payments review">
+            <Button variant="secondary">Payments</Button>
+          </Link>
+          <Button
+            variant="destructive"
+            onClick={() => {
+              clearPaymentBatchDraft()
+              window.location.reload()
+            }}
+            aria-label="Clear payment batch draft"
+          >
+            Clear batch draft
+          </Button>
+        </div>
+      </Card>
     </div>
   )
 }
