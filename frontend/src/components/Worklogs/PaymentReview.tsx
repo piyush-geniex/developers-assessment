@@ -1,12 +1,5 @@
 import { useState } from "react"
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog"
-import {
   Table,
   TableBody,
   TableCell,
@@ -55,18 +48,42 @@ export function PaymentReview({ open, selectedIds, onClose, onConfirm }: Props) 
   }
 
   return (
-    <Dialog open={open} onOpenChange={(v) => !v && handleClose()}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Review Payment Batch</DialogTitle>
-          <p className="text-sm text-muted-foreground">Exclude individual worklogs before confirming.</p>
-        </DialogHeader>
+    <>
+      {/* Backdrop */}
+      {open && (
+        <div
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity"
+          onClick={handleClose}
+          aria-hidden="true"
+        />
+      )}
 
-        {summaries.length === 0 ? (
-          <p className="text-center text-muted-foreground py-8">All worklogs excluded. Select at least one to proceed.</p>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {summaries.map((s) => {
+      {/* Slide-in panel */}
+      <div
+        className={`fixed top-0 right-0 z-50 h-full w-[60%] bg-background border-l shadow-2xl flex flex-col transition-transform duration-300 ease-in-out ${
+          open ? "translate-x-0" : "translate-x-full"
+        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Review Payment Batch"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-5 border-b shrink-0">
+          <div>
+            <h2 className="text-lg font-semibold">Review Payment Batch</h2>
+            <p className="text-sm text-muted-foreground mt-0.5">Exclude individual worklogs before confirming.</p>
+          </div>
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground" onClick={handleClose} aria-label="Close payment review">
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+
+        {/* Scrollable body */}
+        <div className="flex-1 overflow-y-auto px-6 py-5 flex flex-col gap-3">
+          {summaries.length === 0 ? (
+            <p className="text-center text-muted-foreground py-8">All worklogs excluded. Select at least one to proceed.</p>
+          ) : (
+            summaries.map((s) => {
               const isExpanded = expanded.has(s.freelancerId)
               const rows = worklogs.filter((w) => s.worklogIds.includes(w.id) && !excluded.has(w.id))
               const freelancer = getFreelancer(s.freelancerId)
@@ -121,27 +138,28 @@ export function PaymentReview({ open, selectedIds, onClose, onConfirm }: Props) 
                   )}
                 </div>
               )
-            })}
-          </div>
-        )}
-
-        <Separator />
-
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">{activeIds.length} worklog{activeIds.length !== 1 ? "s" : ""} · {summaries.length} freelancer{summaries.length !== 1 ? "s" : ""}</span>
-          <div>
-            <span className="text-muted-foreground mr-2">Total payout:</span>
-            <span className="text-lg font-bold">${grandTotal.toFixed(2)}</span>
-          </div>
+            })
+          )}
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={handleClose}>Cancel</Button>
-          <Button onClick={handleConfirm} disabled={summaries.length === 0}>
-            Confirm Payment · ${grandTotal.toFixed(2)}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        {/* Footer */}
+        <div className="shrink-0 border-t px-6 py-5 flex flex-col gap-4">
+          <Separator />
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">{activeIds.length} worklog{activeIds.length !== 1 ? "s" : ""} · {summaries.length} freelancer{summaries.length !== 1 ? "s" : ""}</span>
+            <div>
+              <span className="text-muted-foreground mr-2">Total payout:</span>
+              <span className="text-lg font-bold">${grandTotal.toFixed(2)}</span>
+            </div>
+          </div>
+          <div className="flex gap-2 justify-end">
+            <Button variant="outline" onClick={handleClose}>Cancel</Button>
+            <Button onClick={handleConfirm} disabled={summaries.length === 0}>
+              Confirm Payment · ${grandTotal.toFixed(2)}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </>
   )
 }
