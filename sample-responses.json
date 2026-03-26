@@ -1,0 +1,213 @@
+{
+  "description": "Sample API responses for the WorkLog Settlement System endpoints",
+  "endpoints": {
+    "1_generate_remittances_for_all_users": {
+      "method": "POST",
+      "url": "/api/v1/settlement/generate-remittances-for-all-users",
+      "description": "Generates remittances for all workers based on eligible work in the specified period",
+      "request_parameters": {
+        "period_start": "2026-03-01 (optional, defaults to first of current month)",
+        "period_end": "2026-03-02 (optional, defaults to today)"
+      },
+      "sample_response": {
+        "results": [
+          {
+            "worker_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "worker_name": "John Doe",
+            "settlement_id": "11111111-2222-3333-4444-555555555555",
+            "remittance_id": "66666666-7777-8888-9999-aaaaaaaaaaaa",
+            "status": "Remittance generated successfully",
+            "amount": "1250.00"
+          },
+          {
+            "worker_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+            "worker_name": "Jane Smith",
+            "settlement_id": "22222222-3333-4444-5555-666666666666",
+            "remittance_id": "77777777-8888-9999-aaaa-bbbbbbbbbbbb",
+            "status": "Remittance generated successfully",
+            "amount": "875.50"
+          },
+          {
+            "worker_id": "c3d4e5f6-a7b8-9012-cdef-123456789012",
+            "worker_name": "Bob Wilson",
+            "settlement_id": null,
+            "remittance_id": null,
+            "status": "No eligible work in period",
+            "amount": "0.00"
+          }
+        ],
+        "total_generated": 2,
+        "total_amount": "2125.50",
+        "message": "Generated 2 remittances totaling $2125.50"
+      }
+    },
+    "2_list_all_worklogs": {
+      "method": "GET",
+      "url": "/api/v1/settlement/list-all-worklogs",
+      "description": "Lists all worklogs with optional filtering by remittance status",
+      "query_parameters": {
+        "remittanceStatus": "REMITTED or UNREMITTED (optional)",
+        "skip": "0 (optional, default: 0)",
+        "limit": "100 (optional, default: 100, max: 1000)"
+      },
+      "sample_response_all_worklogs": {
+        "data": [
+          {
+            "id": "worklog-0001-0001-0001-000000000001",
+            "worker_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "task_id": "TASK-2026-001",
+            "task_description": "Implement user authentication system",
+            "period_start": "2026-03-01",
+            "period_end": "2026-03-07",
+            "total_hours": "40.00",
+            "calculated_amount": "2000.00",
+            "remittance_status": "PENDING",
+            "created_at": "2026-03-01T09:00:00Z"
+          },
+          {
+            "id": "worklog-0002-0002-0002-000000000002",
+            "worker_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "task_id": "TASK-2026-002",
+            "task_description": "Database schema design and optimization",
+            "period_start": "2026-03-01",
+            "period_end": "2026-03-07",
+            "total_hours": "25.00",
+            "calculated_amount": "1250.00",
+            "remittance_status": null,
+            "created_at": "2026-03-02T10:30:00Z"
+          },
+          {
+            "id": "worklog-0003-0003-0003-000000000003",
+            "worker_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+            "task_id": "TASK-2026-003",
+            "task_description": "Frontend component development",
+            "period_start": "2026-02-15",
+            "period_end": "2026-02-28",
+            "total_hours": "60.00",
+            "calculated_amount": "2700.00",
+            "remittance_status": "COMPLETED",
+            "created_at": "2026-02-15T08:00:00Z"
+          },
+          {
+            "id": "worklog-0004-0004-0004-000000000004",
+            "worker_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+            "task_id": "TASK-2026-004",
+            "task_description": "API integration and testing",
+            "period_start": "2026-03-01",
+            "period_end": "2026-03-05",
+            "total_hours": "17.50",
+            "calculated_amount": "787.50",
+            "remittance_status": null,
+            "created_at": "2026-03-01T14:00:00Z"
+          },
+          {
+            "id": "worklog-0005-0005-0005-000000000005",
+            "worker_id": "c3d4e5f6-a7b8-9012-cdef-123456789012",
+            "task_id": "TASK-2026-005",
+            "task_description": "Code review and documentation",
+            "period_start": "2026-02-20",
+            "period_end": "2026-02-25",
+            "total_hours": "15.00",
+            "calculated_amount": "600.00",
+            "remittance_status": "FAILED",
+            "created_at": "2026-02-20T11:00:00Z"
+          }
+        ],
+        "count": 5
+      },
+      "sample_response_filtered_remitted": {
+        "description": "Response when remittanceStatus=REMITTED filter is applied",
+        "data": [
+          {
+            "id": "worklog-0003-0003-0003-000000000003",
+            "worker_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+            "task_id": "TASK-2026-003",
+            "task_description": "Frontend component development",
+            "period_start": "2026-02-15",
+            "period_end": "2026-02-28",
+            "total_hours": "60.00",
+            "calculated_amount": "2700.00",
+            "remittance_status": "COMPLETED",
+            "created_at": "2026-02-15T08:00:00Z"
+          }
+        ],
+        "count": 1
+      },
+      "sample_response_filtered_unremitted": {
+        "description": "Response when remittanceStatus=UNREMITTED filter is applied",
+        "data": [
+          {
+            "id": "worklog-0001-0001-0001-000000000001",
+            "worker_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "task_id": "TASK-2026-001",
+            "task_description": "Implement user authentication system",
+            "period_start": "2026-03-01",
+            "period_end": "2026-03-07",
+            "total_hours": "40.00",
+            "calculated_amount": "2000.00",
+            "remittance_status": "PENDING",
+            "created_at": "2026-03-01T09:00:00Z"
+          },
+          {
+            "id": "worklog-0002-0002-0002-000000000002",
+            "worker_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "task_id": "TASK-2026-002",
+            "task_description": "Database schema design and optimization",
+            "period_start": "2026-03-01",
+            "period_end": "2026-03-07",
+            "total_hours": "25.00",
+            "calculated_amount": "1250.00",
+            "remittance_status": null,
+            "created_at": "2026-03-02T10:30:00Z"
+          },
+          {
+            "id": "worklog-0004-0004-0004-000000000004",
+            "worker_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+            "task_id": "TASK-2026-004",
+            "task_description": "API integration and testing",
+            "period_start": "2026-03-01",
+            "period_end": "2026-03-05",
+            "total_hours": "17.50",
+            "calculated_amount": "787.50",
+            "remittance_status": null,
+            "created_at": "2026-03-01T14:00:00Z"
+          },
+          {
+            "id": "worklog-0005-0005-0005-000000000005",
+            "worker_id": "c3d4e5f6-a7b8-9012-cdef-123456789012",
+            "task_id": "TASK-2026-005",
+            "task_description": "Code review and documentation",
+            "period_start": "2026-02-20",
+            "period_end": "2026-02-25",
+            "total_hours": "15.00",
+            "calculated_amount": "600.00",
+            "remittance_status": "FAILED",
+            "created_at": "2026-02-20T11:00:00Z"
+          }
+        ],
+        "count": 4
+      }
+    },
+    "3_seed_demo_data": {
+      "method": "POST",
+      "url": "/api/v1/settlement/seed-demo-data",
+      "description": "Seeds the database with demo data for testing (local environment only)",
+      "sample_response": {
+        "message": "Demo data seeded successfully"
+      }
+    }
+  },
+  "remittance_status_values": {
+    "PENDING": "Remittance created but not yet processed",
+    "PROCESSING": "Remittance is being processed",
+    "COMPLETED": "Remittance successfully paid out (REMITTED)",
+    "FAILED": "Remittance processing failed - can be retried",
+    "CANCELLED": "Remittance was cancelled - settlement remains valid"
+  },
+  "financial_correctness_notes": {
+    "time_segments": "Individual time entries that can be added but should not be modified after settlement",
+    "adjustments": "Retroactive corrections that can apply to past or future settlements",
+    "settlements": "Point-in-time calculations that are immutable once confirmed",
+    "remittances": "Payout attempts that can fail without affecting the underlying settlement"
+  }
+}

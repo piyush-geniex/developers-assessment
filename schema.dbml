@@ -1,0 +1,220 @@
+// WorkLog Settlement System - Database Schema
+// This schema models a financial settlement system that handles:
+// - Multiple time segments per worklog
+// - Retroactive adjustments
+// - Settlement calculations
+// - Remittance (payout) tracking
+
+// ============== ENUMS ==============
+
+enum remittance_status {
+    PENDING
+    PROCESSING
+    COMPLETED
+    FAILED
+    CANCELLED
+}
+
+enum settlement_status {
+    DRAFT
+    CONFIRMED
+    REMITTED
+    PARTIALLY_REMITTED
+    CANCELLED
+}
+
+enum adjustment_type {
+    DEDUCTION
+    BONUS
+}
+
+enum adjustment_scope {
+    PAST_ONLY
+    FUTURE_ONLY
+    ALL
+}
+
+// ============== CORE TABLES ==============
+
+Table workers {
+    id UUID [pk, default: `uuid_generate_v4()`]
+    full_name varchar(255) [not null]
+    email varchar(255) [not null, unique]
+    hourly_rate decimal(10,2) [default: `0.00`, not null]
+    is_active boolean [default: true]
+    created_at timestamp [default: `now()`]
+    updated_at timestamp [default: `now()`]
+    
+    Indexes {
+        email
+        created_at
+        is_active
+    }
+}
+
+Table worklogs {
+    id UUID [pk, default: `uuid_generate_v4()`]
+    worker_id UUID [fk, not null, ref: > workers.id]
+    task_id varchar(255) [not null]
+    task_description varchar(1000)
+    period_start date [not null]
+    period_end date [not null]
+    created_at timestamp [default: `now()`]
+    updated_at timestamp [default: `now()`]
+    
+    Indexes {
+        worker_id
+        task_id
+        period_start
+        period_end
+        created_at
+    }
+    
+    Note: "Container for all work done against a specific task. Amounts are calculated from time_segments + adjustments."
+}
+
+Table time_segments {
+    id UUID [pk, default: `uuid_generate_v4()`]
+    worklog_id UUID [fk, not null, ref: > worklogs.id]
+    hours_worked decimal(8,2) [not null]
+    description varchar(500)
+    work_date date [not null]
+    created_at timestamp [default: `now()`]
+    updated_at timestamp [default: `now()`]
+    
+    Indexes {
+        worklog_id
+        work_date
+        created_at
+    }
+    
+    Note: "Individual time entries. Immutable after settlement - use adjustments for corrections."
+}
+
+Table adjustments {
+    id UUID [pk, default: `uuid_generate_v4()`]
+    worker_id UUID [fk, not null, ref: > workers.id]
+    amount decimal(10,2) [not null]
+    adjustment_type adjustment_type [default: `DEDUCTION`]
+    scope adjustment_scope [default: `ALL`]
+    reason varchar(1000) [not null]
+    reference_period_start date [not null]
+    reference_period_end date [not null]
+    created_at timestamp [default: `now()`]
+    applied boolean [default: false]
+    
+    Indexes {
+        worker_id
+        reference_period_start
+        reference_period_end
+        applied
+        created_at
+    }
+    
+    Note: "Retroactive adjustments that can apply to settled or unsettled work. Key to financial correctness."
+}
+
+// ============== SETTLEMENT TABLES ==============
+
+Table settlements {
+    id UUID [pk, default: `uuid_generate_v4()`]
+    worker_id UUID [fk, not null, ref: > workers.id]
+    period_start date [not null]
+    period_end date [not null]
+    total_hours decimal(10,2) [default: `0.00`]
+    gross_amount decimal(12,2) [default: `0.00`]
+    total_adjustments decimal(12,2) [default: `0.00`]
+    net_amount decimal(12,2) [default: `0.00`]
+    status settlement_status [default: `DRAFT`]
+    created_at timestamp [default: `now()`]
+    confirmed_at timestamp
+    notes varchar(2000)
+    
+    Indexes {
+        worker_id
+        period_start
+        period_end
+        status
+        created_at
+    }
+    
+    Note: "Point-in-time calculation of what is owed. Immutable once confirmed."
+}
+
+Table settlement_worklogs {
+    settlement_id UUID [pk, fk, ref: > settlements.id]
+    worklog_id UUID [pk, fk, ref: > worklogs.id]
+    hours_included decimal(8,2) [default: `0.00`]
+    
+    Indexes {
+        settlement_id
+        worklog_id
+    }
+    
+    Note: "Junction table tracking which worklogs were included in each settlement."
+}
+
+Table settlement_adjustments {
+    settlement_id UUID [pk, fk, ref: > settlements.id]
+    adjustment_id UUID [pk, fk, ref: > adjustments.id]
+    amount_applied decimal(10,2) [default: `0.00`]
+    
+    Indexes {
+        settlement_id
+        adjustment_id
+    }
+    
+    Note: "Junction table tracking which adjustments were applied to each settlement."
+}
+
+// ============== REMITTANCE TABLES ==============
+
+Table remittances {
+    id UUID [pk, default: `uuid_generate_v4()`]
+    worker_id UUID [fk, not null, ref: > workers.id]
+    settlement_id UUID [fk, not null, unique, ref: > settlements.id]
+    amount decimal(12,2) [not null]
+    status remittance_status [default: `PENDING`]
+    payment_reference varchar(255)
+    failure_reason varchar(1000)
+    created_at timestamp [default: `now()`]
+    processed_at timestamp
+    
+    Indexes {
+        worker_id
+        settlement_id
+        status
+        created_at
+    }
+    
+    Note: "Actual payout attempt. Can fail without affecting the underlying settlement."
+}
+
+// ============== RELATIONSHIPS ==============
+
+Ref: worklogs.worker_id > workers.id [delete: cascade]
+Ref: time_segments.worklog_id > worklogs.id [delete: cascade]
+Ref: adjustments.worker_id > workers.id [delete: cascade]
+Ref: settlements.worker_id > workers.id [delete: cascade]
+Ref: settlement_worklogs.settlement_id > settlements.id [delete: cascade]
+Ref: settlement_worklogs.worklog_id > worklogs.id [delete: cascade]
+Ref: settlement_adjustments.settlement_id > settlements.id [delete: cascade]
+Ref: settlement_adjustments.adjustment_id > adjustments.id [delete: cascade]
+Ref: remittances.worker_id > workers.id [delete: cascade]
+Ref: remittances.settlement_id > settlements.id [delete: restrict, note: "Can't delete settlement if remittance exists"]
+
+// ============== SCHEMA NOTES ==============
+
+// Financial Correctness Design:
+// 1. TimeSegments are immutable - corrections use Adjustments
+// 2. Adjustments have scope (PAST_ONLY, FUTURE_ONLY, ALL) to control application
+// 3. Settlements capture point-in-time calculations
+// 4. Remittances can fail without invalidating settlements
+// 5. Junction tables preserve historical relationships
+
+// Key Workflows:
+// 1. Worker reports time -> TimeSegment created in WorkLog
+// 2. Settlement run -> Settlement created with linked WorkLogs and Adjustments
+// 3. Remittance generated -> Payment attempt tracked separately
+// 4. If payment fails -> Settlement remains valid for retry
+// 5. Retroactive adjustment -> New Adjustment with appropriate scope

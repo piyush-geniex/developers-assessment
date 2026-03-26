@@ -19,6 +19,8 @@ fileConfig(config.config_file_name)
 # target_metadata = None
 
 from app.models import SQLModel  # noqa
+# NOTE: Settlement models migration is applied separately due to SQLModel version compatibility
+# from app.models_settlement import *
 from app.core.config import settings # noqa
 
 target_metadata = SQLModel.metadata
