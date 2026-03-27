@@ -1,0 +1,167 @@
+{
+  "GET /api/v1/list-all-worklogs": {
+    "data": [
+      {
+        "id": 1,
+        "user_id": "757a30ce-6333-4fb9-8e6e-14ecc2a3abf7",
+        "task_name": "API Integration",
+        "amount": 565.0,
+        "remittance_status": "UNREMITTED",
+        "created_at": "2026-02-25T18:43:16.597381"
+      },
+      {
+        "id": 5,
+        "user_id": "757a30ce-6333-4fb9-8e6e-14ecc2a3abf7",
+        "task_name": "Bug Fixes Sprint 12",
+        "amount": 140.0,
+        "remittance_status": "UNREMITTED",
+        "created_at": "2026-02-25T18:43:16.606365"
+      },
+      {
+        "id": 9,
+        "user_id": "757a30ce-6333-4fb9-8e6e-14ecc2a3abf7",
+        "task_name": "Database Migration",
+        "amount": 420.0,
+        "remittance_status": "REMITTED",
+        "created_at": "2026-02-25T18:43:16.611446"
+      },
+      {
+        "id": 12,
+        "user_id": "db8ddcb1-835c-4fdc-a79f-5653e703703b",
+        "task_name": "Frontend Components",
+        "amount": 260.0,
+        "remittance_status": "UNREMITTED",
+        "created_at": "2026-02-25T18:43:16.618889"
+      },
+      {
+        "id": 15,
+        "user_id": "db8ddcb1-835c-4fdc-a79f-5653e703703b",
+        "task_name": "Unit Test Coverage",
+        "amount": 70.0,
+        "remittance_status": "REMITTED",
+        "created_at": "2026-02-25T18:43:16.624411"
+      }
+    ],
+    "count": 5
+  },
+  "GET /api/v1/list-all-worklogs?remittanceStatus=REMITTED": {
+    "data": [
+      {
+        "id": 9,
+        "user_id": "757a30ce-6333-4fb9-8e6e-14ecc2a3abf7",
+        "task_name": "Database Migration",
+        "amount": 420.0,
+        "remittance_status": "REMITTED",
+        "created_at": "2026-02-25T18:43:16.611446"
+      },
+      {
+        "id": 15,
+        "user_id": "db8ddcb1-835c-4fdc-a79f-5653e703703b",
+        "task_name": "Unit Test Coverage",
+        "amount": 70.0,
+        "remittance_status": "REMITTED",
+        "created_at": "2026-02-25T18:43:16.624411"
+      }
+    ],
+    "count": 2
+  },
+  "GET /api/v1/list-all-worklogs?remittanceStatus=UNREMITTED": {
+    "data": [
+      {
+        "id": 1,
+        "user_id": "757a30ce-6333-4fb9-8e6e-14ecc2a3abf7",
+        "task_name": "API Integration",
+        "amount": 565.0,
+        "remittance_status": "UNREMITTED",
+        "created_at": "2026-02-25T18:43:16.597381"
+      },
+      {
+        "id": 5,
+        "user_id": "757a30ce-6333-4fb9-8e6e-14ecc2a3abf7",
+        "task_name": "Bug Fixes Sprint 12",
+        "amount": 140.0,
+        "remittance_status": "UNREMITTED",
+        "created_at": "2026-02-25T18:43:16.606365"
+      },
+      {
+        "id": 12,
+        "user_id": "db8ddcb1-835c-4fdc-a79f-5653e703703b",
+        "task_name": "Frontend Components",
+        "amount": 260.0,
+        "remittance_status": "UNREMITTED",
+        "created_at": "2026-02-25T18:43:16.618889"
+      }
+    ],
+    "count": 3
+  },
+  "POST /api/v1/generate-remittances-for-all-users": {
+    "data": [
+      {
+        "id": 19,
+        "user_id": "757a30ce-6333-4fb9-8e6e-14ecc2a3abf7",
+        "total_amount": 705.0,
+        "status": "SUCCESS",
+        "worklog_ids": [1, 5],
+        "created_at": "2026-02-25T18:53:22.047882"
+      },
+      {
+        "id": 20,
+        "user_id": "db8ddcb1-835c-4fdc-a79f-5653e703703b",
+        "total_amount": 260.0,
+        "status": "SUCCESS",
+        "worklog_ids": [12],
+        "created_at": "2026-02-25T18:53:22.056645"
+      }
+    ],
+    "count": 2
+  },
+  "GET /api/v1/list-all-worklogs (after generate)": {
+    "data": [
+      {
+        "id": 1,
+        "user_id": "757a30ce-6333-4fb9-8e6e-14ecc2a3abf7",
+        "task_name": "API Integration",
+        "amount": 565.0,
+        "remittance_status": "REMITTED",
+        "created_at": "2026-02-25T18:43:16.597381"
+      },
+      {
+        "id": 5,
+        "user_id": "757a30ce-6333-4fb9-8e6e-14ecc2a3abf7",
+        "task_name": "Bug Fixes Sprint 12",
+        "amount": 140.0,
+        "remittance_status": "REMITTED",
+        "created_at": "2026-02-25T18:43:16.606365"
+      },
+      {
+        "id": 9,
+        "user_id": "757a30ce-6333-4fb9-8e6e-14ecc2a3abf7",
+        "task_name": "Database Migration",
+        "amount": 420.0,
+        "remittance_status": "REMITTED",
+        "created_at": "2026-02-25T18:43:16.611446"
+      },
+      {
+        "id": 12,
+        "user_id": "db8ddcb1-835c-4fdc-a79f-5653e703703b",
+        "task_name": "Frontend Components",
+        "amount": 260.0,
+        "remittance_status": "REMITTED",
+        "created_at": "2026-02-25T18:43:16.618889"
+      },
+      {
+        "id": 15,
+        "user_id": "db8ddcb1-835c-4fdc-a79f-5653e703703b",
+        "task_name": "Unit Test Coverage",
+        "amount": 70.0,
+        "remittance_status": "REMITTED",
+        "created_at": "2026-02-25T18:43:16.624411"
+      }
+    ],
+    "count": 5
+  },
+  "POST /api/v1/generate-remittances-for-all-users (second call, idempotent)": {
+    "data": [],
+    "count": 0
+  }
+}

@@ -1,0 +1,33 @@
+Table user {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  email varchar(255) [unique, not null]
+  is_active boolean [default: true]
+  is_superuser boolean [default: false]
+  full_name varchar(255)
+  hashed_password varchar [not null]
+}
+
+Table record {
+  id integer [pk, increment]
+  type varchar [not null, note: 'worklog | segment | adjustment | remittance']
+  parent_id integer [note: 'self-ref: segments/adjustments point to their worklog']
+  user_id uuid [not null, ref: > user.id]
+  data varchar [not null, default: '{}', note: 'JSON blob with type-specific fields']
+  created_at datetime [not null]
+
+  indexes {
+    created_at
+  }
+
+  note: '''
+    Single-table design. The `type` field determines
+    how `data` JSON is interpreted:
+
+    worklog:     {"task_name": "..."}
+    segment:     {"hours": 5.0, "rate": 25.0}
+    adjustment:  {"amount": -50.0, "reason": "..."}
+    remittance:  {"total_amount": 705.0, "status": "SUCCESS", "worklog_amounts": {"1": 565.0, "5": 140.0}}
+  '''
+}
+
+Ref: record.parent_id > record.id
