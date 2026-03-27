@@ -1,0 +1,29 @@
+{
+  "generate-remittances-for-all-users": {
+    "data": [
+      {
+        "id": "2c9c9e6f-3f2b-4b3c-9c25-d3b2b7e233b1",
+        "user_id": "7a9ad47d-0ae0-41d1-9e03-7e3d4f5e68ef",
+        "period_start": "2026-01-01",
+        "period_end": "2026-01-31",
+        "amount": 480.0,
+        "status": "REMITTED"
+      }
+    ],
+    "count": 1
+  },
+  "list-all-worklogs?remittanceStatus=REMITTED": {
+    "data": [
+      {
+        "id": "9b98d0c5-6b42-4e8f-8b3e-4c0e2f62a0d8",
+        "user_id": "7a9ad47d-0ae0-41d1-9e03-7e3d4f5e68ef",
+        "amount": 480.0,
+        "remitted_amount": 480.0,
+        "outstanding_amount": 0.0,
+        "remittance_status": "REMITTED"
+      }
+    ],
+    "count": 1
+  }
+}
+
