@@ -1,0 +1,74 @@
+Table user {
+  id uuid [pk]
+  email varchar(255) [unique, not null]
+  is_active boolean [not null]
+  is_superuser boolean [not null]
+  full_name varchar(255)
+  hashed_password varchar [not null]
+}
+
+Table item {
+  id uuid [pk]
+  title varchar(255) [not null]
+  description varchar(255)
+  owner_id uuid [not null]
+}
+
+Table freelancer {
+  id uuid [pk]
+  name varchar(255) [not null]
+}
+
+Table task {
+  id uuid [pk]
+  name varchar(255) [not null]
+}
+
+Table worklog {
+  id uuid [pk]
+  task_id uuid [not null]
+  freelancer_id uuid [not null]
+  period_start timestamp [not null]
+  period_end timestamp [not null]
+  currency varchar(3) [not null]
+  total_hours float [not null]
+  total_amount float [not null]
+  status varchar(32) [not null]
+}
+
+Table timeentry {
+  id uuid [pk]
+  worklog_id uuid [not null]
+  started_at timestamp [not null]
+  ended_at timestamp [not null]
+  hours float [not null]
+  rate_per_hour float [not null]
+  amount float [not null]
+  note varchar(255) [not null]
+}
+
+Table paymentbatch {
+  id uuid [pk]
+  confirmed_by varchar(255) [not null]
+  date_from timestamp [not null]
+  date_to timestamp [not null]
+  status varchar(32) [not null]
+  total_paid_amount float [not null]
+  currency varchar(3) [not null]
+  confirmed_at timestamp [not null]
+}
+
+Table paymentbatchitem {
+  id uuid [pk]
+  payment_batch_id uuid [not null]
+  worklog_id uuid [not null]
+  amount float [not null]
+  excluded_reason varchar(32) [not null]
+}
+
+Ref: item.owner_id > user.id
+Ref: worklog.task_id > task.id
+Ref: worklog.freelancer_id > freelancer.id
+Ref: timeentry.worklog_id > worklog.id
+Ref: paymentbatchitem.payment_batch_id > paymentbatch.id
+Ref: paymentbatchitem.worklog_id > worklog.id
