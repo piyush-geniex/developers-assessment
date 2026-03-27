@@ -1,6 +1,9 @@
+import re
 import uuid
+from datetime import date, datetime
+from decimal import Decimal
 
-from pydantic import EmailStr
+from pydantic import EmailStr, field_validator
 from sqlmodel import Field, Relationship, SQLModel
 
 
@@ -111,3 +114,185 @@ class TokenPayload(SQLModel):
 class NewPassword(SQLModel):
     token: str
     new_password: str = Field(min_length=8, max_length=128)
+
+
+# ---------------------------------------------------------------------------
+# WorkLog Payment Domain — DB table models
+# ---------------------------------------------------------------------------
+
+
+class Freelancer(SQLModel, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    name: str = Field(index=True, max_length=255)
+    email: str = Field(unique=True, index=True, max_length=255)
+    hourly_rate: Decimal = Field(decimal_places=2, max_digits=10)
+
+
+class Task(SQLModel, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    title: str = Field(index=True, max_length=255)
+    description: str | None = Field(default=None, max_length=1000)
+
+
+class Payment(SQLModel, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    date_from: date
+    date_to: date
+    total_amt: Decimal = Field(decimal_places=2, max_digits=12)
+    status: str = Field(default="confirmed", max_length=50)
+    created_at: datetime = Field(default_factory=datetime.utcnow, index=True)
+
+
+class WorkLog(SQLModel, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    task_id: uuid.UUID = Field(foreign_key="task.id", index=True)
+    freelancer_id: uuid.UUID = Field(foreign_key="freelancer.id", index=True)
+    status: str = Field(default="pending", index=True, max_length=50)
+    payment_id: uuid.UUID | None = Field(
+        default=None, foreign_key="payment.id", nullable=True, index=True
+    )
+    created_at: datetime = Field(default_factory=datetime.utcnow, index=True)
+
+
+class TimeEntry(SQLModel, table=True):
+    __tablename__ = "time_entry"  # type: ignore[assignment]
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    worklog_id: uuid.UUID = Field(foreign_key="worklog.id", index=True)
+    description: str = Field(max_length=1000)
+    hours: Decimal = Field(decimal_places=2, max_digits=6)
+    entry_date: date = Field(index=True)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+# ---------------------------------------------------------------------------
+# WorkLog Payment Domain — Pydantic response/request schemas
+# ---------------------------------------------------------------------------
+
+
+class FreelancerPublic(SQLModel):
+    id: uuid.UUID
+    name: str
+    email: str
+    hourly_rate: Decimal
+
+
+class TaskPublic(SQLModel):
+    id: uuid.UUID
+    title: str
+    description: str | None
+
+
+class TimeEntryPublic(SQLModel):
+    id: uuid.UUID
+    worklog_id: uuid.UUID
+    description: str
+    hours: Decimal
+    entry_date: date
+    created_at: datetime
+
+
+class WorkLogPublic(SQLModel):
+    id: uuid.UUID
+    task_id: uuid.UUID
+    freelancer_id: uuid.UUID
+    status: str
+    payment_id: uuid.UUID | None
+    created_at: datetime
+    total_hrs: Decimal = Decimal("0")
+    earned_amt: Decimal = Decimal("0")
+    task_title: str = ""
+    freelancer_name: str = ""
+    entry_date_from: date | None = None
+    entry_date_to: date | None = None
+
+
+class WorkLogDetail(WorkLogPublic):
+    task: TaskPublic
+    freelancer: FreelancerPublic
+    entries: list[TimeEntryPublic]
+
+
+class WorkLogsPublic(SQLModel):
+    data: list[WorkLogPublic]
+    count: int
+
+
+class PaymentCreate(SQLModel):
+    date_from: date
+    date_to: date
+    excluded_worklog_ids: list[uuid.UUID] = []
+
+    @field_validator("date_from")
+    @classmethod
+    def v_date_from(cls, v: date) -> date:
+        """date_from must be a valid calendar date."""
+        if v is None:
+            raise ValueError("date_from is required")
+
+        if not isinstance(v, date):
+            raise ValueError("date_from must be a date")
+
+        return v
+
+    @field_validator("date_to")
+    @classmethod
+    def v_date_to(cls, v: date) -> date:
+        """date_to must be a valid calendar date."""
+        if v is None:
+            raise ValueError("date_to is required")
+
+        if not isinstance(v, date):
+            raise ValueError("date_to must be a date")
+
+        return v
+
+    @field_validator("excluded_worklog_ids")
+    @classmethod
+    def v_excl(cls, v: list[uuid.UUID]) -> list[uuid.UUID]:
+        """Deduplicate excluded worklog IDs."""
+        if v is None:
+            raise ValueError("excluded_worklog_ids is required")
+
+        if not isinstance(v, list):
+            raise ValueError("excluded_worklog_ids must be a list")
+
+        return list(dict.fromkeys(v))
+
+
+class PaymentPublic(SQLModel):
+    id: uuid.UUID
+    date_from: date
+    date_to: date
+    total_amt: Decimal
+    status: str
+    created_at: datetime
+
+
+class PaymentDetail(PaymentPublic):
+    worklogs: list[WorkLogPublic]
+
+
+class PaymentsPublic(SQLModel):
+    data: list[PaymentPublic]
+    count: int
+
+
+class PaymentPreview(SQLModel):
+    date_from: date
+    date_to: date
+    total_amt: Decimal
+    worklogs: list[WorkLogPublic]
+
+
+class DashboardStats(SQLModel):
+    total_freelancers: int = 0
+    total_worklogs: int = 0
+    pending_worklogs: int = 0
+    paid_worklogs: int = 0
+    total_paid_amt: Decimal = Decimal("0")
+    pending_amt: Decimal = Decimal("0")
+    total_payments: int = 0
+    total_hours: Decimal = Decimal("0")
+    recent_worklogs: list[WorkLogPublic] = []
+    top_freelancers: list[dict] = []

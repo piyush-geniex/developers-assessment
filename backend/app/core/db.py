@@ -1,8 +1,11 @@
+from datetime import date
+from decimal import Decimal
+
 from sqlmodel import Session, create_engine, select
 
 from app import crud
 from app.core.config import settings
-from app.models import User, UserCreate
+from app.models import Freelancer, Task, TimeEntry, User, UserCreate, WorkLog
 
 engine = create_engine(str(settings.SQLALCHEMY_DATABASE_URI))
 
@@ -31,3 +34,123 @@ def init_db(session: Session) -> None:
             is_superuser=True,
         )
         user = crud.create_user(session=session, user_create=user_in)
+
+    # Seed worklog domain data — guarded so re-runs are safe
+    existing_freelancer = session.exec(select(Freelancer)).first()
+    if existing_freelancer:
+        return
+
+    # --- Freelancers ---
+    alice = Freelancer(name="Alice Johnson", email="alice@example.com", hourly_rate=Decimal("75.00"))
+    bob = Freelancer(name="Bob Smith", email="bob@example.com", hourly_rate=Decimal("90.00"))
+    carol = Freelancer(name="Carol White", email="carol@example.com", hourly_rate=Decimal("60.00"))
+    session.add(alice)
+    session.add(bob)
+    session.add(carol)
+    session.commit()
+    session.refresh(alice)
+    session.refresh(bob)
+    session.refresh(carol)
+
+    # --- Tasks ---
+    t_api = Task(title="API Integration", description="Integrate third-party REST APIs")
+    t_ui = Task(title="UI Design", description="Design and implement frontend components")
+    t_db = Task(title="Database Schema", description="Design and optimize database schema")
+    t_cr = Task(title="Code Review", description="Review pull requests and provide feedback")
+    session.add(t_api)
+    session.add(t_ui)
+    session.add(t_db)
+    session.add(t_cr)
+    session.commit()
+    session.refresh(t_api)
+    session.refresh(t_ui)
+    session.refresh(t_db)
+    session.refresh(t_cr)
+
+    # --- WorkLogs + TimeEntries ---
+    seed_worklogs = [
+        (alice, t_api, [
+            ("OAuth2 provider setup", Decimal("2.00"), date(2025, 11, 3)),
+            ("Webhook endpoint implementation", Decimal("3.00"), date(2025, 11, 10)),
+            ("Error handling and retries", Decimal("1.50"), date(2025, 11, 17)),
+        ]),
+        (alice, t_cr, [
+            ("Reviewed auth module PR", Decimal("1.00"), date(2025, 11, 20)),
+            ("Reviewed API layer PR", Decimal("2.00"), date(2025, 11, 25)),
+        ]),
+        (bob, t_ui, [
+            ("Dashboard layout and grid", Decimal("4.00"), date(2025, 11, 5)),
+            ("Data table component", Decimal("2.00"), date(2025, 11, 12)),
+            ("Mobile responsive pass", Decimal("3.00"), date(2025, 12, 2)),
+        ]),
+        (bob, t_db, [
+            ("Schema design and ERD", Decimal("5.00"), date(2025, 11, 8)),
+            ("Index optimisation", Decimal("3.00"), date(2025, 11, 22)),
+        ]),
+        (carol, t_api, [
+            ("Payment gateway integration", Decimal("2.00"), date(2025, 11, 14)),
+            ("Integration test suite", Decimal("2.00"), date(2025, 12, 1)),
+        ]),
+        (carol, t_ui, [
+            ("Forms and validation components", Decimal("6.00"), date(2025, 11, 28)),
+        ]),
+    ]
+
+    for freelancer, task, entries in seed_worklogs:
+        wl = WorkLog(task_id=task.id, freelancer_id=freelancer.id)
+        session.add(wl)
+        session.commit()
+        session.refresh(wl)
+        for desc, hrs, entry_date in entries:
+            te = TimeEntry(worklog_id=wl.id, description=desc, hours=hrs, entry_date=entry_date)
+            session.add(te)
+            session.commit()
+
+    # --- Recent WorkLogs (Mar 2026) ---
+    t_perf = Task(title="Performance Tuning", description="Optimize queries and caching layers")
+    t_auth = Task(title="Auth Module", description="Implement authentication and authorization")
+    session.add(t_perf)
+    session.add(t_auth)
+    session.commit()
+    session.refresh(t_perf)
+    session.refresh(t_auth)
+
+    recent_worklogs = [
+        (alice, t_perf, [
+            ("Query profiling and N+1 fixes", Decimal("3.00"), date(2026, 3, 3)),
+            ("Redis cache layer setup", Decimal("4.00"), date(2026, 3, 10)),
+            ("Load test and benchmark", Decimal("2.50"), date(2026, 3, 17)),
+        ]),
+        (alice, t_auth, [
+            ("JWT refresh token flow", Decimal("3.00"), date(2026, 3, 20)),
+            ("Role-based access control", Decimal("2.00"), date(2026, 3, 24)),
+        ]),
+        (bob, t_perf, [
+            ("Frontend bundle analysis", Decimal("2.00"), date(2026, 3, 5)),
+            ("Lazy loading and code splitting", Decimal("3.50"), date(2026, 3, 12)),
+            ("Image optimisation pipeline", Decimal("2.00"), date(2026, 3, 19)),
+        ]),
+        (bob, t_auth, [
+            ("OAuth2 Google provider", Decimal("4.00"), date(2026, 3, 7)),
+            ("Session management middleware", Decimal("3.00"), date(2026, 3, 14)),
+        ]),
+        (carol, t_perf, [
+            ("Database connection pooling", Decimal("2.50"), date(2026, 3, 4)),
+            ("API response compression", Decimal("1.50"), date(2026, 3, 11)),
+        ]),
+        (carol, t_auth, [
+            ("Two-factor auth implementation", Decimal("5.00"), date(2026, 3, 6)),
+            ("Password reset flow", Decimal("3.00"), date(2026, 3, 13)),
+            ("Audit logging for auth events", Decimal("2.00"), date(2026, 3, 25)),
+        ]),
+    ]
+
+    for freelancer, task, entries in recent_worklogs:
+        wl = WorkLog(task_id=task.id, freelancer_id=freelancer.id)
+        session.add(wl)
+        session.commit()
+        session.refresh(wl)
+        for desc, hrs, entry_date in entries:
+            te = TimeEntry(worklog_id=wl.id, description=desc, hours=hrs, entry_date=entry_date)
+            session.add(te)
+            session.commit()

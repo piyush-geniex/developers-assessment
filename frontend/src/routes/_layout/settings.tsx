@@ -24,14 +24,10 @@ export const Route = createFileRoute("/_layout/settings")({
 })
 
 function UserSettings() {
-  const { user: currentUser } = useAuth()
+  const { user: currentUser, isLoading } = useAuth()
   const finalTabs = currentUser?.is_superuser
     ? tabsConfig.slice(0, 3)
     : tabsConfig
-
-  if (!currentUser) {
-    return null
-  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -42,20 +38,29 @@ function UserSettings() {
         </p>
       </div>
 
-      <Tabs defaultValue="my-profile">
-        <TabsList>
+      {isLoading ? (
+        <div className="flex flex-col gap-3">
+          <div className="h-10 w-64 bg-muted animate-pulse rounded-lg" />
+          <div className="h-40 bg-muted animate-pulse rounded-lg" />
+        </div>
+      ) : !currentUser ? (
+        <p className="text-muted-foreground text-sm">Unable to load user data.</p>
+      ) : (
+        <Tabs defaultValue="my-profile">
+          <TabsList>
+            {finalTabs.map((tab) => (
+              <TabsTrigger key={tab.value} value={tab.value}>
+                {tab.title}
+              </TabsTrigger>
+            ))}
+          </TabsList>
           {finalTabs.map((tab) => (
-            <TabsTrigger key={tab.value} value={tab.value}>
-              {tab.title}
-            </TabsTrigger>
+            <TabsContent key={tab.value} value={tab.value}>
+              <tab.component />
+            </TabsContent>
           ))}
-        </TabsList>
-        {finalTabs.map((tab) => (
-          <TabsContent key={tab.value} value={tab.value}>
-            <tab.component />
-          </TabsContent>
-        ))}
-      </Tabs>
+        </Tabs>
+      )}
     </div>
   )
 }
