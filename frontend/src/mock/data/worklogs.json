@@ -1,0 +1,59 @@
+{
+  "data": [
+    {
+      "id": "worklog_1",
+      "user_id": "fl_01",
+      "payment_cycle_id": "cycle_march_2026",
+      "status": "pending_review",
+      "time_entry_ids": ["time_entry_1", "time_entry_2"],
+      "submitted_at": "2026-03-12T19:35:00.000Z",
+      "updated_at": "2026-03-12T19:35:00.000Z"
+    },
+    {
+      "id": "worklog_2",
+      "user_id": "fl_02",
+      "payment_cycle_id": "cycle_march_2026",
+      "status": "pending_review",
+      "time_entry_ids": ["time_entry_3", "time_entry_4"],
+      "submitted_at": "2026-03-11T21:05:00.000Z",
+      "updated_at": "2026-03-11T21:05:00.000Z"
+    },
+    {
+      "id": "worklog_3",
+      "user_id": "fl_03",
+      "payment_cycle_id": "cycle_march_2026",
+      "status": "pending_review",
+      "time_entry_ids": ["time_entry_5", "time_entry_6"],
+      "submitted_at": "2026-03-14T16:10:00.000Z",
+      "updated_at": "2026-03-14T16:10:00.000Z"
+    },
+    {
+      "id": "worklog_4",
+      "user_id": "fl_01",
+      "payment_cycle_id": "cycle_march_2026",
+      "status": "pending_review",
+      "time_entry_ids": ["time_entry_7"],
+      "submitted_at": "2026-03-18T09:15:00.000Z",
+      "updated_at": "2026-03-18T09:15:00.000Z"
+    },
+    {
+      "id": "worklog_5",
+      "user_id": "fl_02",
+      "payment_cycle_id": "cycle_march_2026",
+      "status": "pending_review",
+      "time_entry_ids": ["time_entry_8"],
+      "submitted_at": "2026-03-19T14:05:00.000Z",
+      "updated_at": "2026-03-19T14:05:00.000Z"
+    },
+    {
+      "id": "worklog_6",
+      "user_id": "fl_04",
+      "payment_cycle_id": "cycle_march_2026",
+      "status": "pending_review",
+      "time_entry_ids": ["time_entry_9"],
+      "submitted_at": "2026-03-01T00:05:00.000Z",
+      "updated_at": "2026-03-01T00:05:00.000Z"
+    }
+  ],
+  "total_count": 6
+}
