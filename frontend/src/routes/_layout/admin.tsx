@@ -49,17 +49,25 @@ function UsersTable() {
 
 function Admin() {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Users</h1>
-          <p className="text-muted-foreground">
-            Manage user accounts and permissions
-          </p>
+    <div className="flex min-h-0 flex-1 flex-col bg-gray-50">
+      <div className="mx-auto w-full px-6 py-4">
+        <div className="flex items-center justify-between pl-2 pt-2">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Users</h1>
+            <p className="mt-1 text-sm text-gray-500">
+              Manage user accounts and permissions
+            </p>
+          </div>
+          <AddUser />
         </div>
-        <AddUser />
       </div>
-      <UsersTable />
+      <div className="mx-auto w-full min-h-0 flex-1 px-6 pb-6">
+        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+          <div className="min-h-[200px] p-4">
+            <UsersTable />
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
